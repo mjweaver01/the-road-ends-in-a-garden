@@ -105,7 +105,7 @@ export function garden(scene, shade, maps, { small }) {
    vec3 c=vec3(1.,.42,.10)*tongues*3.4+vec3(1.,.62,.24)*blade*1.6+vec3(1.,.9,.7)*exp(-abs(b.y)*60.)*L*3.;c*=(1.-smoothstep(1.7,2.15,abs(p.x)))*smoothstep(-2.,-1.9,p.y);gl_FragColor=vec4(c*alpha,0.);}`, { alpha: { value: 0 } }, { side: THREE.DoubleSide })); fire.position.set(0, 1.93, 0); fire.frustumCulled = false; fire.renderOrder = 6; before.add(fire);
 
   // ---- the front of the tomb, cut in the rock, seen from inside and out ----
-  const rock = new Mason(place_), DW = .42, DH = 1.12; { const F = (x0, x1, y0, y1, a = .8) => rock.quad([.5, y0, x0], [.5, y0, x1], [.5, y1, x1], [.5, y1, x0], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [1, 1, 1, a]); F(-14, -DW, -.6, 4.6); F(DW, 14, -.6, 4.6); F(-DW, DW, DH, 4.6); rock.quad([.5, 4.6, -14], [.5, 4.6, 14], [-9, 6, 14], [-9, 6, -14], [[-14, 0], [14, 0], [14, 9], [-14, 9]], [1, 1, 1, 1]); }
+  const rock = new Mason(place_), DW = .42, DH = 1.12; { const F = (x0, x1, y0, y1, a = .8) => rock.quad([.5, y0, x0], [.5, y0, x1], [.5, y1, x1], [.5, y1, x0], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [1, 1, 1, a]); F(-14, -DW, -.6, 4.6); F(DW, 14, -.6, 4.6); F(-DW, DW, DH, 4.6); F(-DW, DW, -.6, .01); rock.quad([.5, 4.6, -14], [.5, 4.6, 14], [-9, 6, 14], [-9, 6, -14], [[-14, 0], [14, 0], [14, 9], [-14, 9]], [1, 1, 1, 1]); }
   chamber(rock, i => -i, 0, .5, DW, DH); mk(rock, stone(maps.rock, 1), after, 'after');
   const cloth = new Mason(place_); linen(cloth, i => -i, 0); mk(cloth, plain(), after);
   const stoneM = new THREE.Mesh(boulder(), stone(maps.rock, 1)); stoneM.frustumCulled = false; after.add(stoneM); shade(stoneM, 'garden', 'after');
