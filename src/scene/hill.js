@@ -2,17 +2,18 @@
 // The quarry, the plots and the vines are what the digging under the church has found. Their shapes here are imagined.
 import * as THREE from 'three';
 import { V, dice, solid, set, NOISE, LIGHT, clamp, ease } from './kit.js';
-import { smooth } from './way.js';
+import { smooth as road, HILL } from './way.js';
 import { Mason, stone, plain, STONE_V } from './mason.js';
 import { tree, grove, chamber, linen, boulder } from './garden.js';
 
+const smooth = d => road(d + HILL);
 export const FLOOR = smooth(210), ROCK = { x: 0, d: 221, top: 4.7 }, TOMB = { x: 9, d: 246 };
 const n2 = (() => { const h = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }; return (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; }; })();
 /** the height of the ground on the hill */
 export function land(x, d) {
   const way = smooth(Math.min(d, 210)), near = Math.abs(x), wob = 2.4 * (n2(x * .12, d * .12) - .5);
   // cut faces at the sides, in the square steps that quarrymen leave
-  const side = Math.max(clamp((near - 12 - wob * 2) / 13), clamp((d - 250) / 9)), cut = Math.floor((side * 1.2 + .35 * n2(x * .16 + 9, d * .16)) * 4) / 4 * 5.6 * ease(side * 3), slope = clamp((198 - d) / 12) * ease(clamp((near - 2.6) / 4)) * 3.6;
+  const side = Math.max(clamp((near - 12 - wob * 2) / 13), clamp((d - 250) / 9)), cut = Math.floor((side * 1.2 + .35 * n2(x * .16 + 9, d * .16)) * 4) / 4 * 5.6 * ease(side * 3), slope = -.45 * clamp((205 - d) / 3) * (1 - .9 * clamp((d - 188) / 8));   // the court is laid over it
   const dx = (x - ROCK.x) / 1.25, dd = d - ROCK.d, a = Math.atan2(dd, dx), R = Math.hypot(dx, dd) * (1 + .16 * Math.sin(a * 3 + 1) + .09 * Math.sin(a * 7)), raw = ROCK.top * (1 - ease((R - 1.5) / 2.9)) * (.93 + .14 * n2(x * 1.3, d * 1.3)), led = .62 + .25 * n2(x * .5, d * .5), knob = raw * .42 + .58 * led * (Math.floor(raw / led) + ease(clamp((raw / led % 1) * 2.6 - 1.6))) - .55 * ease((R - 1.2) / 1) * ease((3.4 - R) / 1) * n2(x * 2 + 5, d * 1.4);
   const flat = d > 236 && d < 247 && x > 3 && x < 17 ? 0 : 1, rough = (.30 * (n2(x * .55, d * .55) - .5) + .12 * (n2(x * 1.9, d * 1.9) - .5)) * ease((near - .8) / 2.4) * flat;
   return Math.max(way + cut + slope + rough, FLOOR + knob - (R > 4.6 ? 9 : 0));

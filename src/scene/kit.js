@@ -59,7 +59,7 @@ vec3 heaven(vec3 d,float most){float y=max(d.y,0.);float s=min(max(dot(d,glowDir
 export const LIGHT = `
 uniform vec3 eye,sunDir,sunCol,skyCol,gndCol;uniform float fogD,mist,shadeR,shadeOn;uniform vec4 lampP[${LAMPS}];uniform vec3 lampC[${LAMPS}];
 uniform highp sampler2DShadow shadeMap;uniform mat4 shadeM;${SKY}
-float sunlit(vec3 P,vec3 N){if(shadeOn<.5)return 1.;vec4 c=shadeM*vec4(P+N*.035,1.);vec3 q=c.xyz*.5+.5;q.z-=.0006;
+float sunlit(vec3 P,vec3 N){if(shadeOn<.5)return 1.;vec4 c=shadeM*vec4(P+N*.035,1.);vec3 q=c.xyz*.5+.5;q.z-=.0002;
  vec2 e=min(q.xy,1.-q.xy);if(min(e.x,e.y)<.005||q.z>1.)return 1.;float s=0.;float a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));
  for(int i=0;i<8;i++){float f=float(i)+.5;vec2 o=vec2(cos(f*2.4),sin(f*2.4))*sqrt(f/8.);s+=texture(shadeMap,vec3(q.xy+R*o*shadeR,q.z));}return mix(1.,s/8.,smoothstep(.005,.06,min(e.x,e.y)));}
 vec3 lit(vec3 base,vec3 P,vec3 N,float rough,float ao,float shine){
