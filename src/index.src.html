@@ -57,8 +57,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb35c;outline-offset:3p
 #last{height:100vh;height:100svh;display:grid;align-items:center;justify-items:center;text-align:center;padding:48px max(6vw,20px)}
 #last p{font:italic 400 clamp(44px,6vw,92px)/1.1 var(--head);margin:0;text-wrap:balance;position:relative;text-shadow:0 0 22px rgb(var(--veil)/.9)}
 .live #last p::before{content:"";position:absolute;z-index:-1;inset:-120px -160px;background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.72),rgb(var(--veil)/.5) 50%,rgb(var(--veil)/0));pointer-events:none}
-#rail{position:fixed;z-index:4;right:8px;top:50%;translate:0 -50%;display:grid}
-#rail a{position:relative;display:grid;place-items:center;width:44px;height:min(38px,4.6vh);color:var(--ink)}
+#rail{position:fixed;z-index:4;right:8px;top:calc(50% - 42px);translate:0 -50%;display:grid}
+#rail a{position:relative;display:grid;place-items:center;width:44px;height:min(38px,(100vh - 110px)/21);color:var(--ink)}
 #rail i{width:8px;height:8px;rotate:45deg;border:1.5px solid currentColor;transition:scale .3s;filter:drop-shadow(0 0 3px rgb(20 10 5/.9))}
 #rail .g i{background:currentColor}
 #rail [aria-current] i{scale:1.75;border-color:var(--gold)}#rail .g[aria-current] i{background:var(--gold)}

@@ -63,7 +63,7 @@ const mark = s => { const i = Math.min(parts.length - 1, Math.floor(s)); if (i !
 if (engine) {
   pauseB.hidden = false; musicB.hidden = !tunes; if (tunes) root.classList.add('sings'); engine.size(); addEventListener('resize', () => { engine.size(); dirty = true; });
   engine.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); root.classList.remove('live'); root.classList.add('flat'); dead = true; tunes?.set(false); });
-  var dirty = true, dead = false, s = where(), time = 20, last = performance.now(), lastS = -1, slow = 0, count = 0;
+  var dirty = true, dead = false, s = where(), time = 20, last = performance.now(), lastS = -1, slow = 0, count = 0, warming = true, rest = 0;
   engine.frame(s, time); speak(s); root.classList.add('live');
   document.fonts?.ready.then(() => { engine.size(); dirty = true; });                // the words change height when their own letters arrive
   const tick = now => {
@@ -71,7 +71,7 @@ if (engine) {
     const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; let goal = where();
     if (calm.matches && still) { goal = STILLS.reduce((a, b) => Math.abs(b - goal) < Math.abs(a - goal) ? b : a); s = goal; }
     else s += (goal - s) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - s) < .0004) s = goal;
-    mark(where()); fade(); const turning = engine.turn(dt); if (!still) time += dt;
+    mark(where()); fade(); if (warming && s === lastS && ++rest > 12) warming = engine.warm(); else if (s !== lastS) rest = 0; const turning = engine.turn(dt); if (!still) time += dt;
     if (still && !turning && !dirty && s === lastS) return;
     const box = parts[cur]?.querySelector('.words')?.getBoundingClientRect(); engine.setPanel(box);
     engine.frame(s, time); speak(s); lastS = s; dirty = false;

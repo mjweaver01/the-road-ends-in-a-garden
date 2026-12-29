@@ -185,5 +185,14 @@ if (s > 4 && s < 12.98) { const q = way(s), R = Math.hypot(aim.x - pos.x, aim.z 
   const turn_ = dt => { if (!dragging) { yaw = clamp(yaw + vy * dt * 6, -1.5, 1.5); vy *= Math.exp(-dt * 5); const k = Math.exp(-dt * .5); yaw *= k; pitch *= k; } return dragging || Math.abs(yaw) + Math.abs(pitch) + Math.abs(vy) > .003; };
   // when a device can't keep up: fewer pixels first, then less antialiasing, then fewer pixels again
   const slower = () => { if (level > 5) return false; level++; if (level === 2) { film.antialias(2); plot.fewer(); } else if (ratio > .8) ratio = Math.max(.8, ratio - .25); size(); return true; };
-  return { size, frame, turn: turn_, canvas, gl, scene, setPanel: b => { panelBox = b; }, slower };
+  // While nothing moves, hand the places that have not been seen yet to the graphics card, a few things at a time, so that none of
+  // them makes the walk stop for a moment when it first comes into view. Answers false when all is done.
+  let todo = null; const warm = () => {
+    if (!todo) { todo = []; for (const [root, target, eye] of [[scene, film.main, cam], [shadeScene, shadeT, sunCam]]) root.traverse(o => { if (o.isMesh || o.isPoints) todo.push([root, target, eye, o]); }); }
+    const first = todo[0]; if (!first) return false; const [root, target, eye] = first, now = []; let size_ = 0; while (todo.length && todo[0][0] === root && now.length < 6 && size_ < 150000) { const o = todo.shift()[3]; now.push(o); size_ += o.geometry.attributes.position?.count ?? 0; }
+    const was = []; root.traverse(o => { if (o === root) return; was.push([o, o.visible, o.frustumCulled]); const one = o.isMesh || o.isPoints; o.visible = one ? now.includes(o) || o.children.length > 0 : true; if (now.includes(o)) o.frustumCulled = false; });
+    const map = U.shadeMap.value; if (target === shadeT) U.shadeMap.value = null; const full = target.scissor.clone(); target.scissor.set(0, 0, 1, 1); target.scissorTest = true; gl.setRenderTarget(target); gl.render(root, eye); target.scissor.copy(full); target.scissorTest = false; gl.setRenderTarget(null); U.shadeMap.value = map;
+    for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } return true;
+  };
+  return { warm, size, frame, turn: turn_, canvas, gl, scene, setPanel: b => { panelBox = b; }, slower };
 }
