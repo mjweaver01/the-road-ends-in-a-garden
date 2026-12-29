@@ -8,7 +8,7 @@ Scroll to walk, drag to look around, or use the left and right arrow keys. Music
 
 Each stop says whether it is in the Gospels (nine of the fourteen) or in the church's memory (five). The page's own notes, below the walk, say what is known of each place, what was made up, and where the words come from.
 
-Jesus is not drawn. You follow His shadow.
+You follow the shadow of Jesus along the road. On the cross He is a shape against the light, and His face is never drawn.
 
 ## Working on it
 
@@ -28,6 +28,6 @@ npm start
 
 GitHub Pages serves the root folder of `main`, so a change is live a minute or so after it reaches `main`.
 
-A link that ends in `#at-456` opens the walk at that point (4.56 along its 17 parts).
+A link that ends in `#at-456` opens the walk at that point (4.56 along its 21 parts).
 
 Drawn with [three.js](https://threejs.org) (MIT License).

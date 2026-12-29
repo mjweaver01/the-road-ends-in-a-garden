@@ -201,6 +201,36 @@ def pack(out, F):
     a = F.lean; nk = [0, .92 + np.cos(a) * (F.neck[1] - .92), np.sin(a) * (F.neck[1] - .92)]
     return dict(v=len(v), t=len(t), lo=[round(float(x), 5) for x in lo], hi=[round(float(x), 5) for x in hi], neck=[round(float(x), 4) for x in nk], data=base64.b64encode(raw).decode()), (v, t, n, ao, kind)
 
+# ---------- the one on the cross, and the two beside him. Only ever seen dark against the light, so there is no face here ----------
+def hung(tris=2600, seed=1., arms=(.80, .50), head=(.16, .20, -.10), crown=True, knees=.17, turn=0.):
+    """Hands on the beam, feet on the post. y = 0 at the feet; the beam is at 1.40 + arms[1]."""
+    ax, ay = arms; neck = V(0, 1.44, .02); hc = V(0, 1.60, .035)
+    def headspace(P): x, y, z = [p - q for p, q in zip(P, neck)]; v = rot((x, y, z), 'y', -head[0]); v = rot(v, 'x', -head[1]); v = rot(v, 'z', -head[2]); return tuple(a + b - c for a, b, c in zip(v, neck, hc))
+    def limb(P):
+        x, y, z = P; X = np.abs(x); M = (X, y, z); chest = ell(P, (0, 1.24, .030), (.158, .190, .112)); d = su(chest, cap(M, (.128, 1.33, .0), (.088, 1.02, .0), .058, .046), .05); d = su(d, ell(P, (0, 1.02, .008), (.128, .17, .085)), .06); d = su(d, ell(P, (0, .88, -.005), (.158, .115, .110)), .06)
+        d = su(d, cap(M, (.0, 1.40, .01), (.15, 1.385, .0), .058, .060), .05); d = su(d, cap(P, (0, 1.38, .01), (0, 1.52, .03), .050, .047), .03)
+        d = d + .004 * np.sin(y * 62) * np.exp(-((y - 1.17) / .09) ** 2) * step(.02, .10, X) * step(-.02, .04, z)                       # ribs, just enough to break the edge
+        d = su(d, many(.02, cap(M, (.165, 1.385, .0), (.165 + (ax - .165) * .50, 1.385 + ay * .42, -.015), .050, .040), cap(M, (.165 + (ax - .165) * .50, 1.385 + ay * .42, -.015), (ax - .03, 1.385 + ay * .96, -.045), .039, .025)), .05)
+        d = su(d, many(.012, cap(M, (ax - .03, 1.385 + ay * .97, -.045), (ax + .045, 1.40 + ay, -.02), .027, .030), cap(M, (ax + .04, 1.40 + ay, -.02), (ax + .085, 1.375 + ay, .035), .022, .012)), .02)
+        for q in (-1, 1): hip, kn, an, toe = V(q * .080, .86, .0), V(q * .062 + turn, .47, knees - .012 * q), V(q * .030 + turn * .3, .10, .015 + .03 * q), V(q * .022 + turn * .2, -.03, .085 + .03 * q); d = su(d, many(.02, cap(P, hip, kn, .080, .053), cap(P, kn, an, .052, .030), cap(P, an, toe, .034, .022)), .03)
+        return d
+    def skull(P): return F0.fsh(headspace(P))
+    F0 = Figure(seed=seed, beard=.6, long=True)
+    hair = lambda P: su(F0.hair(headspace(P)), F0.whiskers(headspace(P)), .01)
+    def thorns(P): x, y, z = headspace(P); a = np.arctan2(x, z + .015); r = np.sqrt((x / .094) ** 2 + ((z + .015) / .108) ** 2); w = .010 * np.sin(a * 9 + seed); return np.sqrt(((r - 1) * .10) ** 2 + (y - .062 - w) ** 2) - .013 - .007 * np.maximum(0, np.sin(a * 17) * np.sin(a * 7 + 2)) ** 2
+    def cloth(P):                                                 # a cloth about the hips
+        x, y, z = P; a = np.arctan2(x, z * 1.2); d = many(.05, ell(P, (0, .88, .0), (.176, .10, .130)), cap(P, (-.082, .84, .01), (-.070, .66, .085), .098, .080), cap(P, (.082, .84, .01), (.070, .66, .085), .098, .080)); d = d - .010 * ridge(a * 6 + y * 9 + seed) - .010 * np.exp(-((y - .93) / .025) ** 2)
+        d = su(d, cap(P, (.145, .90, .05), (.168, .66, .06), .034, .052) - .010 * ridge(x * 60 + y * 8), .05); return np.maximum(np.maximum(d, y - .975 - .03 * x / .17), .60 + .03 * np.sin(a * 3 + 1) - y)
+    fields = [limb, skull, hair, cloth] + ([thorns] if crown else []); kinds = [SKIN, SKIN, HAIR, TUNIC, HAIR]; share = [.50, .10, .16, .24, .24]; out = []
+    for i, f in enumerate(fields):
+        big = i in (0, 3); m = surface(f, V(-1.0, -.12, -.30) if big else V(-.24, 1.28, -.24), V(1.0, 1.95, .40) if big else V(.24, 1.92, .34), .0095 if big else .006, 0); v, t = m; hid = np.zeros(len(v), bool)
+        for j, g in enumerate(fields):
+            if j != i: hid |= g(tuple(v.T)) < -.006
+        t = t[~hid[t].all(1)]; used = np.unique(t); re = np.full(len(v), -1); re[used] = np.arange(len(used)); v, t = thin(v[used], re[t], tris * share[i]); out.append((v, t, grad(f, v), np.ones(len(v)), kinds[i]))
+    class K: lean = 0.
+    K.neck = neck; return out, K
+HUNG = dict(cross=dict(), left=dict(seed=4., tris=1100, arms=(.66, .56), head=(-.45, .30, .16), crown=False, knees=.24, turn=.05), right=dict(seed=8., tris=1100, arms=(.72, .48), head=(.50, .06, -.05), crown=False, knees=.12, turn=-.04))
+
 PEOPLE = dict(
     man=dict(seed=1.3, beard=.55, head=(.18, .10, 0), armR=((-.225, 1.12, -.02), (-.215, .90, .10)), armL=((.215, 1.13, .02), (.10, 1.10, .20)), hemT=.17, hemM=.34),
     walker=dict(seed=2.1, beard=.35, head=(-.10, .04, 0), stride=.15, grip=1, armR=((-.215, 1.14, .05), (-.13, 1.22, .27)), armL=((.225, 1.12, -.06), (.20, .92, .06)), hemT=.30, hemM=.52),
@@ -212,12 +242,13 @@ PEOPLE = dict(
 )
 budget = dict(man=3600, walker=3600, woman=3400, grief=3400, elder=3400, child=2300, angel=4200)
 def one(k):
+    if k in HUNG: return k, pack(*hung(**HUNG[k]))[0]
     F = Figure(**PEOPLE[k]); d, m = pack(make(F, budget[k]), F)
     if os.environ.get('LOOK'): np.savez(os.path.join(os.environ['LOOK'], f'fig_{k}.npz'), v=m[0], t=m[1], n=m[2], ao=m[3], kind=m[4])
     return k, d
 
 if __name__ == '__main__':
-    pick = sys.argv[1:] or list(PEOPLE); here = os.path.dirname(os.path.abspath(__file__)); path = os.path.join(here, '..', 'scene', 'figures.js'); all_ = {}
+    pick = sys.argv[1:] or list(PEOPLE) + list(HUNG); here = os.path.dirname(os.path.abspath(__file__)); path = os.path.join(here, '..', 'scene', 'figures.js'); all_ = {}
     if os.path.exists(path): all_ = json.loads(open(path).read().split('PEOPLE = ', 1)[1].rstrip().rstrip(';'))
     with Pool(4) as pool:
         for k, d in pool.imap_unordered(one, pick): all_[k] = d; print(k, d['v'], 'points', d['t'], 'triangles', len(d['data']) // 1024, 'KB', flush=True)
