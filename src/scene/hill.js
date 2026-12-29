@@ -36,8 +36,8 @@ export function hill(scene, shade, maps, { small }) {
   const rockM = solid(STONE_V, ROCK_F, { mapA: { value: maps.rock[0] }, mapB: { value: maps.rock[1] } }, { side: THREE.DoubleSide }), earth = new THREE.Mesh(lg, rockM); earth.frustumCulled = false; g.add(earth); shade(lg, 'hill');
 
   // ---- the front of the tomb and the room behind it ----
-  const m = new Mason((d, y, x) => [x, y + FLOOR, -d]), DW = .42, DH = 1.12, F = TOMB.d; { const q = (x0, x1, y0, y1) => m.quad([F, y0, x0], [F, y0, x1], [F, y1, x1], [F, y1, x0], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [1, .97, .92, .8]), c = TOMB.x; q(1, c - DW, -.6, 4.4); q(c + DW, 19, -.6, 4.4); q(c - DW, c + DW, DH, 4.4); m.quad([F, 4.4, 1], [F, 4.4, 19], [F + 7, 5.6, 19], [F + 7, 5.6, 1], [[0, 0], [18, 0], [18, 7], [0, 7]], [1, 1, 1, 1]);
-    // a square frame cut round the door
+  const m = new Mason((d, y, x) => [x, y + FLOOR, -d]), DW = .42, DH = 1.12, F = TOMB.d; { const q = (x0, x1, y0, y1) => m.quad([F, y0, x0], [F, y0, x1], [F, y1, x1], [F, y1, x0], [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [1, .97, .92, .8]), c = TOMB.x; q(1, c - DW, -.6, 4.4); q(c + DW, 19, -.6, 4.4); q(c - DW, c + DW, DH, 4.4); q(c - DW, c + DW, -.6, .01); m.quad([F, 4.4, 1], [F, 4.4, 19], [F + 7, 5.6, 19], [F + 7, 5.6, 1], [[0, 0], [18, 0], [18, 7], [0, 7]], [1, 1, 1, 1]);
+    // the wall goes on under the door, where the ground stops short of it; then a square frame cut round the door
     for (const s of [-1, 1]) m.box(F - .07, -.1, s > 0 ? c + DW + .14 : c - DW - .30, F + .01, DH + .30, s > 0 ? c + DW + .30 : c - DW - .14, [1.05, 1, .95, .9]); m.box(F - .07, DH + .14, c - DW - .30, F + .01, DH + .30, c + DW + .30, [1.05, 1, .95, .9]); }
   const inner = new Mason((d, y, z) => [TOMB.x - z, y + FLOOR, -d]); chamber(inner, i => TOMB.d + .5 + i, 0, .5, DW, DH);
   const add = (b, M, cast) => { const q = b.geometry(), o = new THREE.Mesh(q, M); o.frustumCulled = false; g.add(o); if (cast) shade(q, 'hill'); return o; }; add(m, stone(maps.rock, 1), true); add(inner, stone(maps.rock, 1), true);
