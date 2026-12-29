@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The road ends in a garden</title>
+<meta name="description" content="Walk the way of the cross in 3D, from the first garden at evening, through the old streets of Jerusalem and the fourteen stations, to the tomb and the garden at sunrise. A homily to scroll through, drawn with three.js. At every stop it says what is in the Gospels and what is the church's memory.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+French+Canon:ital@0;1&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fdf5e6;--gold:#ffd596;--veil:24 15 10;
+  --head:"IM Fell French Canon","Iowan Old Style",Palatino,Georgia,serif;--text:"Alegreya Sans","Gill Sans",Optima,Candara,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:#0b0705;overflow-x:clip}
+body{margin:0;color:var(--ink);font:400 19px/1.5 var(--text);overflow-x:clip;touch-action:pan-y}
+#scene,#labels{position:fixed;inset:0;width:100%;height:100vh;height:100lvh}
+#scene{display:block;opacity:0;transition:opacity 1.2s}
+.live #scene{opacity:1}
+#labels{overflow:hidden;pointer-events:none;z-index:1}
+#labels span{position:absolute;left:0;top:0;opacity:0;font:italic 400 21px/1.2 var(--head);color:var(--ink);text-shadow:0 0 10px rgb(10 6 14/.9),0 0 3px rgb(10 6 14/.8);white-space:nowrap}
+main{position:relative;z-index:2}
+main section{position:relative;height:230vh}
+#s0{height:430vh}#s2{height:330vh}#s3{height:390vh}#s5,#s9{height:215vh}#s13{height:600vh}#s14{height:380vh}#s15{height:440vh}#s16{height:270vh}
+#s0{--veil:34 14 24}#s1,#s14{--veil:6 8 20}#s2{--veil:18 16 28}#s12,#s13{--veil:16 12 10}#s15{--veil:40 22 12}#s16,#last{--veil:16 30 26}
+.stick{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
+.words{position:relative;width:min(100%,26.5rem)}
+/* on a wide screen the shade comes in from the side, the whole height of the window, so that it never makes a shape of its own */
+.live .stick::before{content:"";position:fixed;z-index:-1;inset:0 auto 0 0;width:62vw;height:100vh;height:100lvh;background:no-repeat linear-gradient(90deg,rgb(var(--veil)/.86),rgb(var(--veil)/.74) 42%,rgb(var(--veil)/.34) 74%,rgb(var(--veil)/0));pointer-events:none}
+.live .words{text-shadow:0 0 14px rgb(var(--veil)/.7)}
+#s0 .words{width:min(100%,34rem)}#s0 .leaf>p,#s0 .leaf>blockquote{max-width:26.5rem}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.005em}
+h1{font-size:clamp(50px,6.4vw,96px)}
+h2{font-size:clamp(38px,4.1vw,58px)}
+/* the three questions are the largest words of all */
+.question{font-size:clamp(54px,6.6vw,100px);font-style:italic;color:var(--gold)}
+.sub{font:italic 400 clamp(23px,2.1vw,30px)/1.25 var(--head);margin:14px 0 0}
+p{margin:16px 0 0;text-wrap:pretty}
+blockquote{margin:22px 0 0;font:italic 400 clamp(22px,1.8vw,26px)/1.3 var(--head);text-wrap:pretty}
+cite{display:block;margin-top:7px;font:400 16.5px/1.4 var(--text);opacity:.88}
+/* what kind of stop it is: a full mark for the Gospels, an open one for the church's memory */
+.kind{display:flex;flex-wrap:wrap;align-items:center;gap:2px 11px;margin:0 0 10px;font-weight:500;font-size:17px;line-height:1.3}
+.kind::before,.key::before{content:"";flex:none;width:9px;height:9px;margin:0 2px;rotate:45deg;border:1.5px solid var(--gold)}
+.gospel::before{background:var(--gold)}
+.kind b{font-weight:700}
+.key{display:grid;grid-template-columns:auto 1fr;gap:0 13px;align-items:baseline}
+.down{display:inline-flex;align-items:center;min-height:48px;margin-top:26px;padding:0 24px;border:1.5px solid currentColor;border-radius:2px;color:inherit;text-decoration:none;font-weight:500;background:rgb(var(--veil)/.25)}
+.down:hover{background:var(--ink);color:#2a1712;text-shadow:none}
+.hint{font-size:16.5px;margin:14px 0 0;opacity:.88}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb35c;outline-offset:3px}
+/* a part with more than one thing to read: its leaves lie one over the other, and the page turns them as it scrolls */
+.live .leaves{display:grid;align-items:center}.live .words>.kind~.leaves,.live .words>h2~.leaves{align-items:start}.live .leaf{grid-area:1/1;opacity:0}.flat .leaf+.leaf{margin-top:34px}
+.alone{font:italic 400 clamp(28px,2.9vw,42px)/1.2 var(--head);text-wrap:balance}
+#last{height:100vh;height:100svh;display:grid;align-items:center;justify-items:center;text-align:center;padding:48px max(6vw,20px)}
+#last p{font:italic 400 clamp(44px,6vw,92px)/1.1 var(--head);margin:0;text-wrap:balance;position:relative;text-shadow:0 0 22px rgb(var(--veil)/.9)}
+.live #last p::before{content:"";position:absolute;z-index:-1;inset:-120px -160px;background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.72),rgb(var(--veil)/.5) 50%,rgb(var(--veil)/0));pointer-events:none}
+#rail{position:fixed;z-index:4;right:8px;top:50%;translate:0 -50%;display:grid}
+#rail a{position:relative;display:grid;place-items:center;width:44px;height:min(38px,4.6vh);color:var(--ink)}
+#rail i{width:8px;height:8px;rotate:45deg;border:1.5px solid currentColor;transition:scale .3s;filter:drop-shadow(0 0 3px rgb(20 10 5/.9))}
+#rail .g i{background:currentColor}
+#rail [aria-current] i{scale:1.75;border-color:var(--gold)}#rail .g[aria-current] i{background:var(--gold)}
+#rail b{position:absolute;right:42px;white-space:nowrap;font:500 16px/1 var(--text);padding:8px 12px;background:rgb(24 15 10/.88);opacity:0;pointer-events:none;transition:opacity .2s}
+#rail a:hover b,#rail a:focus-visible b{opacity:1}
+#controls{position:fixed;z-index:4;right:max(2vw,20px);bottom:12px;display:grid;justify-items:end}
+#controls::before{content:"";position:absolute;z-index:-1;inset:-46px -60px -40px -90px;background:radial-gradient(closest-side,rgb(20 12 8/.40),rgb(20 12 8/.28) 55%,rgb(20 12 8/0));pointer-events:none}
+#controls button{min-height:44px;white-space:nowrap;padding:0;border:0;background:none;color:var(--ink);font:500 16px/1 var(--text);opacity:.86;cursor:pointer;text-shadow:0 0 8px rgb(20 10 5/.95),0 0 3px rgb(20 10 5/.9)}
+#controls button:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+footer{position:relative;z-index:5;background:#f6ecd9;color:#33211a;padding:clamp(48px,7vw,96px) max(6vw,20px)}
+footer>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 7vw;max-width:1180px;margin:auto}
+footer h2{font-size:clamp(32px,3.4vw,46px)}
+footer h3{font:400 25px/1.2 var(--head);margin:30px 0 0}
+footer h3+p{margin-top:8px}
+footer ul{list-style:none;margin:10px 0 0;padding:0}
+footer li{margin-top:9px;font-size:17px}
+footer a{color:#8a3a12;text-underline-offset:3px}
+footer .key::before{border-color:#8a3a12}footer .key.gospel::before{background:#8a3a12}
+footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:500}
+.still{display:none}
+/* a wide pane shows words beside the picture; a tall one shows them under it */
+@media (max-width:820px) and (max-aspect-ratio:4/3),(max-aspect-ratio:5/4){
+  .stick{align-items:end;padding-bottom:max(62px,8vh)}
+  .words{width:min(100%,34rem)}
+  .live .leaves{align-items:end}.live .words>.kind~.leaves,.live .words>h2~.leaves{align-items:start}
+  /* the shade behind the words reaches the sides of the screen and no further, and has no hard edge when it scrolls */
+  .live .stick::before{content:none}
+  .live .words::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-110px -100vw calc(-1*max(62px,8vh)) calc(-1*max(6vw,20px));background:repeat-x linear-gradient(rgb(var(--veil)/0),rgb(var(--veil)/.74) 120px,rgb(var(--veil)/.88) 200px,rgb(var(--veil)/.88) calc(100% - 60px),rgb(var(--veil)/.62))}
+  body{font-size:17.5px;line-height:1.42}h1{font-size:clamp(46px,12.6vw,78px)}h2{font-size:clamp(33px,8.4vw,48px)}.question{font-size:clamp(46px,12.6vw,82px)}
+  p{margin-top:11px}blockquote{margin-top:14px;font-size:20px}.kind{margin-bottom:6px;font-size:16px}.alone{font-size:clamp(26px,7vw,40px)}
+  #labels span{font-size:18px}
+  footer>div{grid-template-columns:minmax(0,1fr)}
+  #controls::before{content:none}#rail{display:none}#controls{display:flex;gap:22px;bottom:6px}
+}
+@media (max-height:720px) and (max-width:820px){body{font-size:16.5px}h2{font-size:31px}.question,h1{font-size:44px}blockquote{font-size:18.5px;margin-top:11px}p{margin-top:8px}}
+@media (max-height:600px) and (max-width:820px) and (max-aspect-ratio:4/3){body{font-size:15.5px;line-height:1.36}h2{font-size:27px}.question,h1{font-size:38px}blockquote{font-size:17px}.down{min-height:44px;margin-top:14px}}
+@media (max-height:700px) and (min-width:821px){body{font-size:17px}h1{font-size:62px}h2{font-size:38px}.question{font-size:58px}p{margin-top:11px}blockquote{margin-top:14px;font-size:20px}}
+/* a narrow window that still has them side by side */
+@media (min-aspect-ratio:5/4) and (min-width:821px) and (max-width:1260px){.words{max-width:36vw}h1{font-size:54px}h2{font-size:38px}.question{font-size:54px}}
+/* a phone on its side: words and picture stay side by side */
+@media (max-height:480px) and (min-aspect-ratio:4/3){.stick,#last{padding-block:18px}.words,#s0 .words{width:min(100%,42vw);max-width:none}body{font-size:15px;line-height:1.34}h1{font-size:38px}h2{font-size:27px}.question{font-size:38px}.sub{font-size:19px;margin-top:6px}p{margin-top:7px}blockquote{margin-top:9px;font-size:16.5px}cite,.hint{font-size:14px;margin-top:4px}.kind{font-size:14.5px;margin-bottom:4px}.down{min-height:44px;margin-top:12px}#rail{display:none}.alone{font-size:25px}#controls{bottom:4px}#labels span{font-size:16px}}
+/* no 3D here: the same walk in still pictures */
+.flat #scene,.flat #labels,.flat #controls{display:none}
+.flat main section{height:auto!important}.flat .hint{display:none}
+.flat .stick{position:relative;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5vw;padding-block:clamp(40px,6vw,84px);background:rgb(var(--veil))}
+.flat #last{background:rgb(var(--veil));height:auto}
+.flat .still{display:block;width:100%;height:auto;border-radius:2px}
+@media (max-width:820px){.flat .stick{grid-template-columns:minmax(0,1fr)}.flat .still{order:-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<main>
+<section id="s0"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 0.40 0.45">
+    <h1>The road ends in a garden</h1>
+    <p class="sub">Walking the way of the cross</p>
+    <p>It starts in a garden, too. It is evening, and Someone is walking there.</p>
+    <a class="down" href="#s1">Start walking</a>
+    <p class="hint">Scroll to walk. Drag to look around.</p>
+  </div>
+  <div class="leaf" data-at="0.48 0.53 0.68 0.73">
+    <h2 class="question">Where art thou?</h2>
+    <p>He has come to walk with them, and they are behind a tree. It is the first question God asks anyone in the Bible.</p>
+    <blockquote>“And they heard the voice of the <span style="font-variant-caps:small-caps">Lord</span> God walking in the garden in the cool of the day…”<cite>Genesis 3:8 to 9</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="0.76 0.81 98 99">
+    <h2>What they carry out</h2>
+    <p>They have to leave. There will be sweat on his face now, and thorns in the ground. There will be sorrow, and shame, and at the end of it all, dust. Then the way closes, and a sword of fire stands in it.</p>
+    <p>That was the day the road began.</p>
+    <blockquote>“…and a flaming sword which turned every way, to keep the way of the tree of life.”<cite>Genesis 3:24</cite></blockquote>
+  </div>
+</div></div><!--still0--></div></section>
+
+<section id="s1"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>The second garden</b> In the Gospels</p>
+  <h2 class="question">Whom seek ye?</h2>
+  <p>It is night, and there are olive trees, and the sweat is on His face this time. That is the first thing He picks up.</p>
+  <p>In the first garden God came looking for a man, and the man hid. In this one men come looking for God, with lanterns and weapons, and He goes out to meet them.</p>
+  <blockquote>“They answered him, Jesus of Nazareth. Jesus saith unto them, I am he.”<cite>John 18:5</cite></blockquote>
+</div><!--still1--></div></section>
+
+<!-- A memory of walking this road could go here, between the garden and the gate: a leaf or two. -->
+<section id="s2"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 2.52 2.57">
+    <h2>The gate at first light</h2>
+    <p>More than sixteen hundred years ago a pilgrim named Egeria wrote home from Jerusalem. On the night before Good Friday, she said, the whole church went out to Gethsemane by candlelight, “even to the smallest child”. Then they walked back into the city together.</p>
+    <blockquote>“…reaching the gate about the time when one man begins to be able to recognize another…”<cite>Egeria, about AD 380</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="2.60 2.65 98 99">
+    <h2>Go in with them</h2>
+    <p>The street ahead is the one that pilgrims walk today. It was settled only a few centuries ago, and nobody can promise you that it’s the way He went. So at every stop we’ll tell you what you are looking at.</p>
+    <p class="key gospel"><span><b>In the Gospels</b> means that it is written there. Nine of the fourteen are.</span></p>
+    <p class="key"><span><b>The church’s memory</b> means that people who loved Him prayed it into these walls. Five are.</span></p>
+  </div>
+</div></div><!--still2--></div></section>
+
+<section id="s3"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Station 1</b> In the Gospels</p>
+  <h2>Behold the man</h2>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 3.54 3.59">
+    <p>We don’t know for certain where Pilate sat that morning. Wherever it was, the soldiers had some time to kill, and one of them went and got thorns.</p>
+    <p>“Thorns also and thistles shall it bring forth to thee,” God had told Adam. It was the curse on the ground. Now they have woven it into a crown.</p>
+    <blockquote>“Jesus assumes the thorns, that He may cancel the sentence.”<cite>Cyril of Jerusalem, <i>Lectures</i> XIII.18</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="3.62 3.67 98 99">
+    <p>Some of the leaders of His nation wanted Him dead. A Roman gave the order, and Romans carried it out. But if anyone ever told you this story so that you would hate Jews, they told it wrong.</p>
+    <p>Jesus was a Jew. So was His mother. So was nearly everyone who will show Him any kindness between here and the grave.</p>
+    <p>“Behold the man,” Pilate says. That is all of us up there.</p>
+    <blockquote>“Then came Jesus forth, wearing the crown of thorns, and the purple robe.”<cite>John 19:5</cite></blockquote>
+  </div>
+  </div>
+</div><!--still3--></div></section>
+
+<section id="s4"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Station 2</b> In the Gospels</p>
+  <h2>He takes it up</h2>
+  <p>This road runs west, so in the morning the sun is behind you, and every shadow goes on ahead. From here on you’ll see His.</p>
+  <p>We don’t draw Him. You are only following, a few steps back.</p>
+  <blockquote>“And he bearing his cross went forth…”<cite>John 19:17</cite></blockquote>
+</div><!--still4--></div></section>
+
+<section id="s5"><div class="stick"><div class="words">
+  <p class="kind"><b>Station 3</b> The church’s memory</p>
+  <h2>The first fall</h2>
+  <p>You can read all four Gospels and you won’t find Him falling once.</p>
+  <p>But somewhere along the way the soldiers looked at Him, and looked at the hill, and pulled a stranger out of the crowd. You don’t do that for a man who is managing.</p>
+  <blockquote>“…for dust thou art, and unto dust shalt thou return.”<cite>God to Adam, Genesis 3:19</cite></blockquote>
+</div><!--still5--></div></section>
+
+<section id="s6"><div class="stick"><div class="words">
+  <p class="kind"><b>Station 4</b> The church’s memory</p>
+  <h2>His mother</h2>
+  <p>The road says that she met Him here. The Gospels don’t, though John has her at the foot of the cross before the day is out, so she can’t have been far.</p>
+  <p>Nobody has written down a word that they said.</p>
+  <blockquote>“Now there stood by the cross of Jesus his mother…”<cite>John 19:25</cite></blockquote>
+</div><!--still6--></div></section>
+
+<section id="s7"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Station 5</b> In the Gospels</p>
+  <h2>Somebody else’s cross</h2>
+  <p>Simon came from Cyrene, in Africa. One minute he was walking into town, and the next he had somebody else’s cross on his shoulder. He hadn’t volunteered. Some of you didn’t either.</p>
+  <p>Look at the stones. There are two shadows now.</p>
+  <blockquote>“And they compel one Simon a Cyrenian, who passed by, coming out of the country, the father of Alexander and Rufus, to bear his cross.”<cite>Mark 15:21</cite></blockquote>
+</div><!--still7--></div></section>
+
+<section id="s8"><div class="stick"><div class="words">
+  <p class="kind"><b>Station 6</b> The church’s memory</p>
+  <h2>The cloth</h2>
+  <p>They say that a woman named Veronica pushed through the soldiers and wiped His face with her veil. She isn’t in the Gospels at all. Her part in this story comes down to us from the Middle Ages, and we can’t tell you that it happened.</p>
+  <p>But it isn’t hard to see why the church has kept her. We couldn’t stand it that nobody did.</p>
+</div><!--still8--></div></section>
+
+<section id="s9"><div class="stick"><div class="words">
+  <p class="kind"><b>Station 7</b> The church’s memory</p>
+  <h2>He falls again</h2>
+  <p>The steps have brought you up to the edge of the market, and an old pillar. He goes down a second time here, and He gets up.</p>
+  <blockquote>“Surely he hath borne our griefs, and carried our sorrows…”<cite>Isaiah 53:4</cite></blockquote>
+</div><!--still9--></div></section>
+
+<section id="s10"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Station 8</b> In the Gospels</p>
+  <h2>The women in the street</h2>
+  <p>It is the only place on the whole road where the Gospels let us hear Him speak. The women are crying for Him. He is on His way to die, and He is worried about their children.</p>
+  <blockquote>“Daughters of Jerusalem, weep not for me, but weep for yourselves, and for your children.”<cite>Luke 23:28</cite></blockquote>
+  <p>Then He says something strange. “…if they do these things in a green tree, what shall be done in the dry?” A green tree. That’s what He calls Himself, on the way to be cut down.</p>
+</div><!--still10--></div></section>
+
+<section id="s11"><div class="stick"><div class="words">
+  <p class="kind"><b>Station 9</b> The church’s memory</p>
+  <h2>The third time</h2>
+  <p>Twenty-eight steps go up from the market to this one. There He is, with our dust in His mouth, and He gets up.</p>
+  <p>If you have ever had to be forgiven for the same thing three times, you know why the church wanted all three.</p>
+  <blockquote>“For he knoweth our frame; he remembereth that we are dust.”<cite>Psalm 103:14</cite></blockquote>
+</div><!--still11--></div></section>
+
+<section id="s12"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Outside the gate</b> In the scriptures</p>
+  <h2>As far as we were sent</h2>
+  <p>The church that stands over the place is deep inside the walls now. But the walls moved. On that Friday it was outside, an old quarry by the road, and here the street of today falls away.</p>
+  <p>Adam was sent out of a gate, too. So this is where we have been all along. This is how far He had to come to find us.</p>
+  <blockquote>“Wherefore Jesus also, that he might sanctify the people with his own blood, suffered without the gate.”<cite>Hebrews 13:12</cite></blockquote>
+</div><!--still12--></div></section>
+
+<section id="s13"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 13.33 13.37">
+    <p class="kind gospel"><b>Station 10</b> In the Gospels</p>
+    <h2>The coat</h2>
+    <p>God had covered Adam and Eve with His own hands, so that they wouldn’t have to go out ashamed. Now they strip God, and He lets them.</p>
+    <blockquote>“…now the coat was without seam, woven from the top throughout.”<cite>John 19:23</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="13.40 13.44 13.60 13.64">
+    <p class="kind gospel"><b>Stations 11 and 12</b> In the Gospels</p>
+    <h2>The last thing left</h2>
+    <p>It’s noon, and the light is going. Sweat, thorns, dust, sorrow, shame. He has picked up everything we carried out of the garden. There is one thing left at the gate, and that’s the sword.</p>
+    <blockquote>“But one of the soldiers with a spear pierced his side…”<cite>John 19:34</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="13.67 13.71 13.78 13.81"><p class="alone">He walked our whole road back to the gate, and He took the sword Himself.</p></div>
+  <div class="leaf" data-at="13.835 13.87 13.92 13.95"><p class="alone">It is very dark now. I can’t see where we are.</p></div>
+</div></div><!--still13--></div></section>
+
+<section id="s14"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Stations 13 and 14</b> In the Gospels</p>
+  <div class="leaves">
+  <div class="leaf" data-at="-2 -1 14.60 14.65">
+    <h2>There was a garden</h2>
+    <p>Two men come to bury Him, both of them leaders in Israel. Joseph had followed Him in secret. Nicodemus had come to Him once, at night. Now, when there is nothing to gain by it, they come out in the open.</p>
+    <blockquote>“Now in the place where he was crucified there was a garden; and in the garden a new sepulchre…”<cite>John 19:41</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="14.68 14.73 98 99">
+    <h2>You have to stoop</h2>
+    <p>They lay Him down, and they roll the stone across. If you had been standing there, you would have called it the end.</p>
+    <blockquote>“Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.”<cite>John 12:24</cite></blockquote>
+  </div>
+  </div>
+</div><!--still14--></div></section>
+
+<section id="s15"><div class="stick"><div class="words">
+  <div class="leaves">
+  <div class="leaf" data-at="15.22 15.28 15.50 15.55">
+    <p class="kind gospel"><b>The third day</b> In the Gospels</p>
+    <h2>Come</h2>
+    <p>The last time that angels stood at the door of a garden, they had a sword, and they were put there to keep us out. Look at these. They have no sword. John says that they’re sitting down.</p>
+    <blockquote>“Come, see the place where the Lord lay.”<cite>Matthew 28:6. The two in white are in John 20:12</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="15.62 15.68 98 99">
+    <p class="kind gospel"><b>The third garden</b> In the Gospels</p>
+    <h2 class="question">Whom seekest thou?</h2>
+    <p>He asks one woman, crying by herself, and she thinks He’s the gardener. Well, there had been a gardener once.</p>
+    <p>In the evening He came walking, and we hid. He has come walking again, and it’s morning.</p>
+    <blockquote>“…God walked again in the garden, in the cool not of the evening but the dawn.”<cite>G. K. Chesterton, <i>The Everlasting Man</i>, of John 20:15</cite></blockquote>
+  </div>
+  </div>
+</div><!--still15--></div></section>
+
+<section id="s16"><div class="stick"><div class="words">
+  <h2>Come out from the trees</h2>
+  <p>The last street in the Bible has a tree growing in the middle of it. It’s the same tree that the sword was guarding, and the gates are never shut.</p>
+  <blockquote>“In the midst of the street of it, and on either side of the river, was there the tree of life…”<cite>Revelation 22:2</cite></blockquote>
+  <p>He is walking there right now, in the cool of the day, and He’s calling the same thing that He called the first time. Where art thou?</p>
+</div><!--still16--></div></section>
+</main>
+<div id="last" style="position:relative;z-index:2"><p>You don’t have to hide.</p></div>
+
+<footer><div>
+<div>
+  <h2>What is known</h2>
+  <p>This walk goes with a homily. <a href="https://mjweaver01.github.io/homilies/2026/the-road-ends-in-a-garden/">Read “The Road Ends in a Garden”</a>.</p>
+  <p class="key gospel"><span><b>In the Gospels:</b> stations 1, 2, 5, 8 and 10 to 14.</span></p>
+  <p class="key"><span><b>The church’s memory:</b> the three falls (3, 7 and 9), the meeting with Mary (4) and Veronica (6). The places marked along the street are memory, too, all of them.</span></p>
+  <h3>The street</h3>
+  <p>People have walked from Gethsemane to the Cross on this night since at least the fourth century. The route of today, and its fourteen stops, took their shape much later, most of it between the fourteenth century and the eighteenth.</p>
+  <p>The Gospels take Him to the governor and don’t say where in the city that was. Pilgrims start near the old fortress by the temple. Many scholars look across town, at Herod’s palace.</p>
+  <p>The great arch after station 2 is often called the Ecce Homo arch, for Pilate’s “Behold the man”. It is from the time of the emperor Hadrian, a hundred years after.</p>
+  <h3>The hill and the garden</h3>
+  <p>Digging under the Church of the Holy Sepulchre has found an old quarry with tombs cut in it, little plots of soil walled in with loose stone, and what was left of grapevines and olives. Somebody was farming there before Hadrian. The excavators haven’t published a closer date. It doesn’t prove whose tomb it was, but it is the kind of ground that John describes.</p>
+  <h3>The stone</h3>
+  <p>The Gospels say that it was rolled. Of more than nine hundred tombs of that time around Jerusalem, only four are known to have had a round stone like a wheel. Most were closed with a plug of rock. We drew a rough one, and let it roll.</p>
+  <h3>This story and the Jews</h3>
+  <p>For centuries this story was told in ways that got Jewish people killed. That was a sin against them, and against the Jew it is about. The leaders who wanted Him dead did not act for a whole people, and Rome carried it out. Cyril and Chesterton, whom we quote, both wrote harsh things about Jews as well. We use none of that, and we don’t want you to come on it unwarned.</p>
+</div>
+<div>
+  <h2>What we made up</h2>
+  <p>The street is drawn after photographs, not measured. The houses, doors and market are invented. So are the shapes of the hill and of the tomb. The crown, the coat and the cross are guesses, too. The people by the road have faces that we made up, and clothes like the ones people wore then.</p>
+  <p>We draw a whole cross, as Christians mostly have. Some historians think that He carried only the beam. There were three crosses on the hill, and we draw one.</p>
+  <p>We never draw Him. What you see is a shadow, and it is thrown by a figure that the light can see and you can’t.</p>
+  <p>The six lights that leave the first garden and go out one by one are our picture. That He took our thorns is Cyril’s thought. That the spear took the sword from the gate is sung by Ephrem of Syria: “Blessed is He who was pierced and so removed the sword from the entry to Paradise.” Lining up the rest is ours.</p>
+  <p>Using one garden three times, and putting the door of the tomb where the gate of the first one stood, is ours as well.</p>
+  <p>The music is written for this walk. It stops at the cross.</p>
+  <h3>Sources</h3>
+  <ul>
+    <li>Scripture is from the King James Version: Genesis 2 and 3, Psalm 103:14, Isaiah 53:4, Matthew 28:1 to 6, Mark 15:21 and 33, Luke 22:44 and 23:26 to 31, John 12:24, 18:1 to 12, 19 and 20:1 to 15, Hebrews 13:12, Revelation 21:25 and 22:1 to 3. <a href="https://ebible.org/kjv/">Read it</a></li>
+    <li>Egeria, <i>The Pilgrimage of Etheria</i>, translated by M. L. McClure and C. L. Feltoe. <a href="https://www.ccel.org/ccel/mcclure/etheria/files/etheria.html">Read her letter</a></li>
+    <li>Cyril of Jerusalem, <i>Catechetical Lectures</i> <a href="https://www.newadvent.org/fathers/310113.htm">XIII</a></li>
+    <li>Ephrem the Syrian, <i>Hymns on Paradise</i> II, response, translated by Sebastian Brock</li>
+    <li>G. K. Chesterton, <i>The Everlasting Man</i>, part II, <a href="https://standardebooks.org/ebooks/g-k-chesterton/the-everlasting-man/text/chapter-2-3">chapter 3</a></li>
+    <li>The stops: <a href="https://www.seetheholyland.net/via-dolorosa/">See the Holy Land</a>, the <a href="https://www.terrasanctamuseum.org/?p=4236">Terra Sancta Museum</a> and <a href="https://en.wikipedia.org/wiki/Via_Dolorosa">Wikipedia</a></li>
+    <li>Tomb stones: <a href="https://www.biblicalarchaeology.org/daily/archaeology-today/biblical-archaeology-topics/how-was-jesus-tomb-sealed/">Biblical Archaeology Society</a>, on Amos Kloner’s count</li>
+    <li>The dig is led by Francesca Romana Stasolla of the Sapienza University of Rome. We read published accounts of it, and not the report itself</li>
+    <li>A walk like this one: <a href="https://mjweaver01.github.io/where-every-line-crosses/">Where every line crosses</a></li>
+  </ul>
+  <a class="top" href="#s0">Back to the first garden</a>
+</div>
+</div></footer>
+
+<nav id="rail" aria-label="Stops">
+<a href="#s0" aria-label="The first garden"><i></i><b>The first garden</b></a><a class="g" href="#s1" aria-label="The second garden"><i></i><b>The second garden</b></a><a href="#s2" aria-label="The gate at first light"><i></i><b>The gate at first light</b></a><a class="g" href="#s3" aria-label="1. Behold the man"><i></i><b>1. Behold the man</b></a><a class="g" href="#s4" aria-label="2. He takes it up"><i></i><b>2. He takes it up</b></a><a href="#s5" aria-label="3. The first fall"><i></i><b>3. The first fall</b></a><a href="#s6" aria-label="4. His mother"><i></i><b>4. His mother</b></a><a class="g" href="#s7" aria-label="5. Simon"><i></i><b>5. Simon</b></a><a href="#s8" aria-label="6. The cloth"><i></i><b>6. The cloth</b></a><a href="#s9" aria-label="7. He falls again"><i></i><b>7. He falls again</b></a><a class="g" href="#s10" aria-label="8. The women"><i></i><b>8. The women</b></a><a href="#s11" aria-label="9. The third time"><i></i><b>9. The third time</b></a><a class="g" href="#s12" aria-label="Outside the gate"><i></i><b>Outside the gate</b></a><a class="g" href="#s13" aria-label="10 to 12. The cross"><i></i><b>10 to 12. The cross</b></a><a class="g" href="#s14" aria-label="13 and 14. The tomb"><i></i><b>13 and 14. The tomb</b></a><a class="g" href="#s15" aria-label="The third garden"><i></i><b>The third garden</b></a><a class="g" href="#s16" aria-label="The last street"><i></i><b>The last street</b></a>
+</nav>
+<div id="controls"><button id="music" type="button" hidden>Play music</button><button id="pause" type="button" hidden>Pause motion</button></div>
+<script type="module">
+/*scene*/</script>
+</body>
+</html>
