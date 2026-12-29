@@ -16,7 +16,7 @@ export function street(scene, shade, maps) {
   // `use` turns to one street. Beyond its two ends (lo, hi) a street keeps the height and the width that it has there.
   let L, H; const kinds = () => ({ wall: new Mason(), floor: new Mason(), paint: new Mason() }), made = { first: kinds(), second: kinds(), last: kinds() }; let { wall, floor, paint } = made.first; const r = dice(5);
   const legs = k => { ({ wall, floor, paint } = made[k]); };
-  const use = (q, lo, hi, D = d => d) => { for (const m of [wall, floor, paint]) m.place = frame(q); L = d => smooth(clamp(D(d), lo, hi)); H = d => half(clamp(D(d), lo, hi)); return q; };
+  let on; const use = (q, lo, hi, D = d => d) => { on = q; for (const m of [wall, floor, paint]) m.place = frame(q); L = d => smooth(clamp(D(d), lo, hi)); H = d => half(clamp(D(d), lo, hi)); return q; };
 
   // ---- the paving. A stretch may start and end aslant, along the wall of the street that it meets ----
   const strip = (l0, r0, l1, r1, a = .62, w0) => { const n = Math.max(1, Math.ceil(Math.max(l1 - l0, r1 - r0) / 2)); for (let i = 0; i < n; i++) { const p = i / n, q = (i + 1) / n, dl = lerp(l0, l1, p), dr = lerp(r0, r1, p), el = lerp(l0, l1, q), er = lerp(r0, r1, q), w = w0 ?? H((dl + dr) / 2) + .25, v = w0 ?? H((el + er) / 2) + .25; floor.quad([dl, L(dl), -w], [dr, L(dr), w], [er, L(er), v], [el, L(el), -v], [[-w, dl], [w, dr], [v, er], [-v, el]], [1, 1, 1, a]); } };
@@ -74,6 +74,8 @@ export function street(scene, shade, maps) {
   // ---- houses, one after another down one side (s) of a street, from d0 to d1 ----
   // first, last: the height of the house at a corner, which the street round the corner shares. sun: a low side, that lets the light in.
   const CORNER = 6.2, TALL = [5.6, 9.2], SUN = [3.3, 4.5];
+  // what is on each wall at the height of a sign: corners of houses, openings and awnings, so that a station's sign finds a clear piece
+  const busy = [], keep = (s, a, b, cost) => busy.push({ on, s, a, b, cost });
   const houses = (s, d0, d1, { h = TALL, first, last, shops = false, holes: mine_ = [], blank = false, climb = .5 } = {}) => {
     let d = d0; const off = (extra) => x => s * (H(x) + extra);
     while (d < d1 - .01) {
@@ -86,9 +88,10 @@ export function street(scene, shade, maps) {
         else { const wd = r.in(.55, .85); if (free(x + wd) && cap > y + 2.1) holes.push([x, x + wd, y + 1.5, Math.min(y + 2.5, cap), r() < .4 ? 1 : 0, .3, DARK]); x += wd + r.in(.8, 2.4); }
       }
       if (hgt > 6) for (let x = d + r.in(.8, 1.8); x < e - 1.2; x += r.in(1.9, 3.4)) if (!holes.some(q => q[3] > base + 3.7 && q[0] < x + .8 && q[1] > x)) holes.push([x, x + .75, base + lift(x) + 3.95, base + lift(x) + 5.15, r() < .6 ? 1 : 0, .22, r.of([DARK, DARK, WOOD, DOOR])]);
+      if (d !== d0) keep(s, d - .55, d + 1.0, 100); for (const [a, b, lo, hi] of holes) if (lo < base + lift(a) + 2.9 && hi > base + lift(a) + 1.95) keep(s, a - .38, b + .38, 100);
       face(d, e, off(out), s, base, hgt, holes, k, w); if (!f) wall.quad([d, base, s * (H(d) + 1.2)], [d, base, s * (H(d) - .3 + Math.min(0, out))], [d, base + hgt, s * (H(d) - .3 + Math.min(0, out)) + s * .3], [d, base + hgt, s * (H(d) + 1.2)], [[0, 0], [1, 0], [1, hgt], [0, hgt]], tone(k, .6, w));
       if (!l) wall.quad([e, base, s * (H(e) + 1.2)], [e, base, s * (H(e) + out)], [e, base + hgt, s * (H(e) + out)], [e, base + hgt, s * (H(e) + 1.2)], [[0, 0], [1, 0], [1, hgt], [0, hgt]], tone(k, .6, w));
-      for (const [a, b, lo, hi, , deep] of holes) if (hi - lo > 1.8 && lo < base + lift(a) + .3 && deep < .9 && !shops && hgt > 3.6 && r() < .34) awn(a - .25, b + .25, hi + .35, s, off(out)((a + b) / 2), .95, [.045, .046, .05]);
+      for (const [a, b, lo, hi, , deep] of holes) if (hi - lo > 1.8 && lo < base + lift(a) + .3 && deep < .9 && !shops && hgt > 3.6 && r() < .34) { keep(s, a - .6, b + .65, 100); keep(s, a - .6, b + 3.5, 3); awn(a - .25, b + .25, hi + .35, s, off(out)((a + b) / 2), .95, [.045, .046, .05]); }
       d = e;
     }
   };
@@ -101,9 +104,12 @@ export function street(scene, shade, maps) {
   // ---- small things that the streets have ----
   const drum = (d, off, h, rad) => { const n = 18, y = L(d) - .1; for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, p = (t, k) => [d + Math.cos(t) * rad * k, 0, off + Math.sin(t) * rad * k], q = (P, Y) => [P[0], Y, P[2]], A = p(a, 1), B = p(b, 1), A2 = p(a, .9), B2 = p(b, .9); floor.quad(q(B, y), q(A, y), q(A2, y + h), q(B2, y + h), [[j * .16 + .16, 0], [j * .16, 0], [j * .16, h], [j * .16 + .16, h]], tone(1.15, .7)); floor.quad(q(A2, y + h), q(B2, y + h), [d, y + h, off], [d, y + h, off], [[0, 0], [.1, 0], [.1, .1], [0, .1]], tone(1.2, .9)); } };
   // the round plates that mark the stops, with their numbers
-  const plate = (num, d, s, up = 2.35) => { const o = s * (H(d) - .10), y = L(d) + up, R = .30, n = 24; for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832; paint.quad([d, y, o], [d + Math.cos(a) * R, y + Math.sin(a) * R, o], [d + Math.cos(b) * R, y + Math.sin(b) * R, o], [d, y, o], [[0, 0], [0, 0], [0, 0], [0, 0]], [.035, .032, .03, .9]); paint.quad([d + Math.cos(a) * R, y + Math.sin(a) * R, o], [d + Math.cos(b) * R, y + Math.sin(b) * R, o], [d + Math.cos(b) * R, y + Math.sin(b) * R, o + s * .14], [d + Math.cos(a) * R, y + Math.sin(a) * R, o + s * .14], [[0, 0], [0, 0], [0, 0], [0, 0]], [.05, .045, .04, .6]); }
-    const G2 = [.72, .55, .30, 1.2], z = o - s * .012, bar = (x0, y0, x1, y1, w) => { const L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * w, ny = (x1 - x0) / L * w, q = (x, yy) => [d - s * x * 1.75, y + yy * 1.7, z]; paint.quad(q(x0 - nx, y0 - ny), q(x1 - nx, y1 - ny), q(x1 + nx, y1 + ny), q(x0 + nx, y0 + ny), [[.02, .02], [.02, .02], [.02, .02], [.02, .02]], G2); };
-    const wd = { I: .055, V: .13, X: .13 }, full = [...num].reduce((a, c) => a + wd[c], 0); let x = -full / 2; for (const c of num) { const w = wd[c], m = x + w / 2; if (c === 'I') bar(m, -.11, m, .11, .013); if (c === 'V') { bar(m - .048, .11, m, -.11, .013); bar(m + .048, .11, m, -.11, .013); } if (c === 'X') { bar(m - .048, .11, m + .048, -.11, .013); bar(m + .048, .11, m - .048, -.11, .013); } x += w; } };
+  const plate = (num, want, s, up = 2.35) => { const cost = d => busy.reduce((t, q) => t + (q.on === on && q.s === s && d > q.a && d < q.b ? q.cost : 0), Math.abs(d - want)); let d = want; for (let x = -4; x <= 4; x += .1) if (cost(want + x) < cost(d) - .001) d = want + x;
+    // round, and set at a slight angle, so that its face looks a little toward the one who comes
+    const R = .33, n = 28, y = L(d) + up, C = Math.cos(.3), Q = Math.sin(.3), o = s * (H(d) - .08 - R * Q), at = (x, yy, out = 0) => [d + x * C - out * Q, y + yy, o - s * (x * Q + out * C)], back = (x, yy) => [d + x * C, y + yy, s * (H(d) + .05)], uv = [[0, 0], [0, 0], [0, 0], [0, 0]];
+    for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, p = [Math.cos(a) * R, Math.sin(a) * R], q = [Math.cos(b) * R, Math.sin(b) * R]; paint.quad(at(0, 0), at(...p), at(...q), at(0, 0), uv, [.035, .032, .03, .9]); paint.quad(at(...p), at(...q), back(...q), back(...p), uv, [.20, .165, .12, .6]); }
+    const G2 = [.72, .55, .30, 1.2], bar = (x0, y0, x1, y1, w) => { const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, q = (x, yy) => at(-s * x * wide, yy * 1.7, .012); paint.quad(q(x0 - nx, y0 - ny), q(x1 - nx, y1 - ny), q(x1 + nx, y1 + ny), q(x0 + nx, y0 + ny), [[.02, .02], [.02, .02], [.02, .02], [.02, .02]], G2); };
+    const wd = { I: .055, V: .13, X: .13 }, full = [...num].reduce((a, c) => a + wd[c], 0), wide = Math.min(1.7, .46 / full); let x = -full / 2; for (const c of num) { const w = wd[c], m = x + w / 2; if (c === 'I') bar(m, -.11, m, .11, .013); if (c === 'V') { bar(m - .048, .11, m, -.11, .013); bar(m + .048, .11, m, -.11, .013); } if (c === 'X') { bar(m - .048, .11, m + .048, -.11, .013); bar(m + .048, .11, m - .048, -.11, .013); } x += w; } };
 
   // ---- where the streets meet: for each wall, how far along it the corner stands ----
   const w1 = half(57), w2 = half(80), w3 = half(103), w4 = half(142), w5 = half(150), m = half(215), e = half(240), n1 = half(260), n2_ = half(275), S = [-1, 1], E = .25, F = .21;
@@ -135,9 +141,9 @@ export function street(scene, shade, maps) {
   for (const [a, b, sp, up, top] of [[111.2, 112.1, 3.7, 1.5, 5.9], [114.2, 115, 3.9, 1.5, 6.1], [122.4, 123.3, 3.8, 1.5, 6], [137.6, 140.6, 2.9, 1.5, 5.4]]) span(a, b, sp, up, top, { k: r.in(.88, 1.05) });
   // a wooden oriel window, as in the photographs, on the right between the fifth and the sixth stop
   { const d = 116.4, o = H(d), y = L(d); paint.box(d, y + 4.0, o - .85, d + 1.7, y + 6.1, o + .2, [...ROSE, .8]); for (let i = 0; i < 4; i++) paint.box(d + .12 * i, y + 3.75 - i * .22, o - .85 + (i + 1) * .19, d + 1.7 - .12 * i, y + 4 - i * .22, o + .2, [...ROSE.map(x => x * .85), .5]); for (let i = 0; i < 3; i++) paint.box(d + .12 + i * .53, y + 4.55, o - .90, d + .5 + i * .53, y + 5.75, o - .84, [...DARK, .8]); }
-  plate('V', 103.4, -1); plate('VI', 122, -1); plate('VII', 134.4, -1); drum(142.2, H(142.2) - .46, 3.4, .36);
+  plate('V', 103.4, -1); plate('VI', 122, -1); plate('VII', 141.6, -1); drum(142.2, H(142.2) - .46, 3.4, .36);
   // straight over the market street is the narrower one, with the eighth stop
-  use(stepped, 148, 174); strip(...cut(stepped, w5 + E, market, m + F).map(q => q[0]), 174, 174); houses(-1, mk1[0][0], 174, { first: 5, h: SUN }); houses(1, mk1[1][0], 174, { first: 5, h: [5.6, 7.6] }); shut(174, 1); plate('VIII', 155.8, -1, 2.6); span(165.6, 166.8, 3.4, 1.7, 6.2);
+  use(stepped, 148, 174); strip(...cut(stepped, w5 + E, market, m + F).map(q => q[0]), 174, 174); houses(-1, mk1[0][0], 174, { first: 5, h: SUN }); houses(1, mk1[1][0], 174, { first: 5, h: [5.6, 7.6] }); shut(174, 1); plate('VIII', 158.4, -1, 2.6); span(165.6, 166.8, 3.4, 1.7, 6.2);
 
   // ================================================ the second stretch ================================================
   // the market street, under its roof of sheets and boards with gaps that let the light in
@@ -156,7 +162,7 @@ export function street(scene, shade, maps) {
   use(lane, 258, 264); strip(256 - e - .5, 256 - e - .5, ...cut(lane, n1 + E, coptic, n2_ + F).map(q => q[0])); houses(-1, inE[1], outL[0], { first: 4.6, last: 4.6 }); houses(1, outE[1], inL[0], { first: 5, last: 6.4 });
   use(lane, 258, 264); { const y = L(256) - .02; floor.quad([253, y, -2.6], [253, y, 2.2], [268, y, 2.2], [268, y, -2.6], [[-2.6, 253], [2.2, 253], [2.2, 268], [-2.6, 268]], tone(1, .6)); }
   use(coptic, 268, 290); strip(266 - n1 - .5, 266 - n1 - .5, 284.4, 284.4); houses(-1, outL[1], 284, { h: [2.5, 2.9], first: 2.7, blank: true }); houses(1, inL[1], 284, { h: [6.4, 8.4], first: 6.4 });
-  drum(279.6, -H(279) + .42, 2.1, .3); plate('IX', 274.2, 1, 2.5);
+  drum(279.6, -H(279) + .42, 2.1, .3); plate('IX', 277.6, 1, 2.5);
   { const y = L(284), w = n2_; span(283.4, 284.6, 2.1, .95, 4.3, { l: -1.0, r: 1.0 }); for (const s of S) wall.box(283.4, y - .4, s < 0 ? -w - .4 : 1, 284.6, y + 4.3, s < 0 ? -1 : w + .4, tone(1.02, .7, .4)); wall.box(283.3, y + 4.3, -w - .5, 284.8, y + 4.55, w + .5, tone(1.08, 1, .4)); wall.box(290, y - .5, -2, 290.3, y + 4, 2, tone(.7, .1)); for (const s of S) wall.box(284.6, y - .5, s < 0 ? -1.3 : 1, 290, y + 4, s < 0 ? -1 : 1.3, tone(.7, .1)); wall.box(284.6, y + 3.05, -1.3, 290, y + 3.3, 1.3, tone(.7, .1)); strip(284.4, 284.4, 290, 290, .1, 1.1);
     paint.box(283.32, y + 4.55, -.05, 283.42, y + 5.6, .05, [.03, .028, .025, .8]); paint.box(283.32, y + 5.1, -.3, 283.42, y + 5.2, .3, [.03, .028, .025, .8]); dome(wall, paint, 306, y + 3.2, -4.5, 6.4, 4.6, true); }
 
