@@ -104,12 +104,15 @@ export function street(scene, shade, maps) {
   // ---- small things that the streets have ----
   const drum = (d, off, h, rad) => { const n = 18, y = L(d) - .1; for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, p = (t, k) => [d + Math.cos(t) * rad * k, 0, off + Math.sin(t) * rad * k], q = (P, Y) => [P[0], Y, P[2]], A = p(a, 1), B = p(b, 1), A2 = p(a, .9), B2 = p(b, .9); floor.quad(q(B, y), q(A, y), q(A2, y + h), q(B2, y + h), [[j * .16 + .16, 0], [j * .16, 0], [j * .16, h], [j * .16 + .16, h]], tone(1.15, .7)); floor.quad(q(A2, y + h), q(B2, y + h), [d, y + h, off], [d, y + h, off], [[0, 0], [.1, 0], [.1, .1], [0, .1]], tone(1.2, .9)); } };
   // the round plates that mark the stops, with their numbers
-  const plate = (num, want, s, up = 2.35) => { const cost = d => busy.reduce((t, q) => t + (q.on === on && q.s === s && d > q.a && d < q.b ? q.cost : 0), Math.abs(d - want)); let d = want; for (let x = -4; x <= 4; x += .1) if (cost(want + x) < cost(d) - .001) d = want + x;
+  const plate = (num, want, s, up = 2.35, fixed = false) => { const cost = d => busy.reduce((t, q) => t + (q.on === on && q.s === s && d > q.a && d < q.b ? q.cost : 0), Math.abs(d - want)); let d = want; if (!fixed) for (let x = -4; x <= 4; x += .1) if (cost(want + x) < cost(d) - .001) d = want + x; keep(s, d - .4, d + .4, 100);
     // round, and set at a slight angle, so that its face looks a little toward the one who comes
     const R = .33, n = 28, y = L(d) + up, C = Math.cos(.3), Q = Math.sin(.3), o = s * (H(d) - .08 - R * Q), at = (x, yy, out = 0) => [d + x * C - out * Q, y + yy, o - s * (x * Q + out * C)], back = (x, yy) => [d + x * C, y + yy, s * (H(d) + .05)], uv = [[0, 0], [0, 0], [0, 0], [0, 0]];
     for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, p = [Math.cos(a) * R, Math.sin(a) * R], q = [Math.cos(b) * R, Math.sin(b) * R]; paint.quad(at(0, 0), at(...p), at(...q), at(0, 0), uv, [.035, .032, .03, .9]); paint.quad(at(...p), at(...q), back(...q), back(...p), uv, [.20, .165, .12, .6]); }
     const G2 = [.72, .55, .30, 1.2], bar = (x0, y0, x1, y1, w) => { const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w, q = (x, yy) => at(-s * x * wide, yy * 1.7, .012); paint.quad(q(x0 - nx, y0 - ny), q(x1 - nx, y1 - ny), q(x1 + nx, y1 + ny), q(x0 + nx, y0 + ny), [[.02, .02], [.02, .02], [.02, .02], [.02, .02]], G2); };
     const wd = { I: .055, V: .13, X: .13 }, full = [...num].reduce((a, c) => a + wd[c], 0), wide = Math.min(1.7, .46 / full); let x = -full / 2; for (const c of num) { const w = wd[c], m = x + w / 2; if (c === 'I') bar(m, -.11, m, .11, .013); if (c === 'V') { bar(m - .048, .11, m, -.11, .013); bar(m + .048, .11, m, -.11, .013); } if (c === 'X') { bar(m - .048, .11, m + .048, -.11, .013); bar(m + .048, .11, m - .048, -.11, .013); } x += w; } };
+
+  // a piece of wall w long, near d, with nothing on it
+  const clear = (want, s, w) => {  let b = want, m = 1e9; for (let x = -5; x <= 5; x += .1) { const a = want + x, c = Math.abs(x) + busy.reduce((t, q) => t + (q.on === on && q.s === s && a + w > q.a && a < q.b ? q.cost : 0), 0); if (c < m) { m = c; b = a; } } keep(s, b - .3, b + w + .3, 100); return b; };
 
   // ---- where the streets meet: for each wall, how far along it the corner stands ----
   const w1 = half(57), w2 = half(80), w3 = half(103), w4 = half(142), w5 = half(150), m = half(215), e = half(240), n1 = half(260), n2_ = half(275), S = [-1, 1], E = .25, F = .21;
@@ -120,7 +123,7 @@ export function street(scene, shade, maps) {
   strip(36.6, 36.6, ...cut(pilate, w1 + E, valley, -w2 - F).map(q => q[0])); houses(-1, 37.2, nearA[0][0], { h: SUN, last: 4.4 }); houses(1, 37.2, nearA[1][0], { last: CORNER });
   // the great arch after the second stop
   span(47.4, 49.6, 3.2, 2.35, 7.6, { k: .94 }); wall.box(47.2, L(48) + 7.6, -2.7, 49.8, L(48) + 7.9, 2.7, tone(1, 1)); for (const x of [-1.1, .5]) paint.box(47.36, L(48) + 6.05, x, 47.42, L(48) + 7.1, x + .6, [...DARK, 1]);
-  for (const s of S) wall.box(47.4, L(48) + 4, s < 0 ? -2.6 : 2.4, 49.6, L(48) + 7.6, s < 0 ? -2.4 : 2.6, tone(.94, .8)); plate('II', 45.6, -1);
+  for (const s of S) wall.box(47.4, L(48) + 4, s < 0 ? -2.6 : 2.4, 49.6, L(48) + 7.6, s < 0 ? -2.4 : 2.6, tone(.94, .8)); plate('II', 45.6, 1);
 
   // the valley street runs across: right to the Damascus Gate, left with the road
   const gate = side(valley, 88.4, 97, 27), nearG = cut(gate, 1.9, valley, -w2), aG = gap(nearG), y2 = [71.2, 77.4];
@@ -141,15 +144,20 @@ export function street(scene, shade, maps) {
   for (const [a, b, sp, up, top] of [[111.2, 112.1, 3.7, 1.5, 5.9], [114.2, 115, 3.9, 1.5, 6.1], [122.4, 123.3, 3.8, 1.5, 6], [137.6, 140.6, 2.9, 1.5, 5.4]]) span(a, b, sp, up, top, { k: r.in(.88, 1.05) });
   // a wooden oriel window, as in the photographs, on the right between the fifth and the sixth stop
   { const d = 116.4, o = H(d), y = L(d); paint.box(d, y + 4.0, o - .85, d + 1.7, y + 6.1, o + .2, [...ROSE, .8]); for (let i = 0; i < 4; i++) paint.box(d + .12 * i, y + 3.75 - i * .22, o - .85 + (i + 1) * .19, d + 1.7 - .12 * i, y + 4 - i * .22, o + .2, [...ROSE.map(x => x * .85), .5]); for (let i = 0; i < 3; i++) paint.box(d + .12 + i * .53, y + 4.55, o - .90, d + .5 + i * .53, y + 5.75, o - .84, [...DARK, .8]); }
-  plate('V', 103.4, -1); plate('VI', 122, -1); plate('VII', 141.6, -1); drum(142.2, H(142.2) - .46, 3.4, .36);
+  plate('V', 103.4, -1); plate('VI', 122, -1);
+  // the sixth: a brown door with bands and studs, and a piece of an old column built into the wall beside it
+  { const q = busy.filter(q => q.on === on && q.s < 0 && q.cost > 50 && q.b - q.a > 1.7 && q.b - q.a < 2.1).sort((a, b) => Math.abs(a.a - 117) - Math.abs(b.a - 117))[0], d = q.a + .38, w = q.b - q.a - .76, o = -H(d) + .10, y = L(d + w), i = [.17, .15, .13, .8]; paint.box(d, y - .3, o - .3, d + w, y + 2.2, o + .05, [.19, .095, .042, .8]); wall.box(d - .16, y + 2.2, o - .3, d + w + .16, y + 2.6, o + .1, tone(1.1, .8)); for (const x of [-.16, w]) wall.box(d + x, y - .4, o - .3, d + x + .16, y + 2.2, o + .08, tone(1.06, .7));
+    for (let k = 0; k < 6; k++) { const h = y + .2 + k * .36; paint.box(d + .03, h, o + .04, d + w - .03, h + .07, o + .06, i); for (let j = 0; j < 7; j++) paint.box(d + .08 + j * w / 7.2, h + .01, o + .06, d + .13 + j * w / 7.2, h + .06, o + .085, i); } drum(d + w + .5, o + .02, 1.3, .2); }
   // straight over the market street is the narrower one, with the eighth stop
-  use(stepped, 148, 174); strip(...cut(stepped, w5 + E, market, m + F).map(q => q[0]), 174, 174); houses(-1, mk1[0][0], 174, { first: 5, h: SUN }); houses(1, mk1[1][0], 174, { first: 5, h: [5.6, 7.6] }); shut(174, 1); plate('VIII', 158.4, -1, 2.6); span(165.6, 166.8, 3.4, 1.7, 6.2);
+  use(stepped, 148, 174); strip(...cut(stepped, w5 + E, market, m + F).map(q => q[0]), 174, 174); houses(-1, mk1[0][0], 174, { first: 5, h: SUN }); houses(1, mk1[1][0], 174, { first: 5, h: [5.6, 7.6] }); shut(174, 1); plate('VIII', 158.4, -1, 2.6); { const d = clear(159.8, -1, .6) + .02, o = -H(d) + .09, y = L(d) + 1.2; wall.box(d, y, o - .1, d + .56, y + .56, o + .05, tone(1.2, .9)); for (const [a, b, u, v] of [[.255, .09, .305, .47], [.14, .30, .42, .35]]) paint.box(d + a, y + b, o + .04, d + u, y + v, o + .056, [.10, .075, .05, .5]); }   // the carved stone at the eighth span(165.6, 166.8, 3.4, 1.7, 6.2);
 
   // ================================================ the second stretch ================================================
   // the market street, under its roof of sheets and boards with gaps that let the light in
   const nearE = cut(steps28, e, market, m), aE = gap(nearE);
   legs('second'); use(market, 203, 229); strip(180, 180, 252, 252, .5); shut(180, -1, 5); shut(252, 1, 5);
-  houses(-1, 180, a0[0], { h: [4.4, 5.2], shops: true, last: 5 }); houses(-1, a0[1], 252, { h: [4.4, 5.2], shops: true, first: 5 }); houses(1, 180, a1[0], { h: [4.4, 5.2], shops: true, last: 5 }); houses(1, a1[1], aE[0], { h: [4.4, 5.2], shops: true, first: 5, last: 5 }); houses(1, aE[1], 252, { h: [4.4, 5.2], shops: true, first: 5 });
+  houses(-1, 180, a0[0], { h: [4.4, 5.2], shops: true, last: 5 }); houses(-1, a0[1], 252, { h: [4.4, 5.2], shops: true, first: 5 }); houses(1, 180, a1[0], { h: [4.4, 5.2], shops: true, last: 5, holes: [[a1[0] - 2.1, a1[0] - .6, .04, 2.75, .5, 1.7, DARK]] }); houses(1, a1[1], aE[0], { h: [4.4, 5.2], shops: true, first: 5, last: 5 }); houses(1, aE[1], 252, { h: [4.4, 5.2], shops: true, first: 5 });
+  // the seventh stop is across the market, facing you: a chapel, with a pillar of the old Roman street standing in it
+  drum(a1[0] - 1.25, H(198) + .78, 2.5, .34); plate('VII', a1[0] - 1.35, 1, 3.3, true);
   for (const [from, to] of [[180.3, 195.6], [205.4, 251.6]]) for (let d = from; d < to;) { const e = Math.min(to, d + r.in(1.1, 2.5)), y = L(d) + 3.75, w = H(d), sag = r.in(.1, .4), col = r.of([[.30, .235, .15], [.20, .15, .10], [.14, .06, .045], [.24, .21, .17], [.10, .115, .12]]), n = 6; for (let j = 0; j < n; j++) { const a = -w + j / n * 2 * w, b = -w + (j + 1) / n * 2 * w, f = t => y + .75 - sag * (1 - (t / w) ** 2) + .1 * Math.sin(d * 3 + t); paint.quad([d, f(a), a], [e, f(a) + .06, a], [e, f(b) + .06, b], [d, f(b), b], [[d, a], [e, a], [e, b], [d, b]], [...col, .55]); } d = e + (r() < .6 ? r.in(.12, .5) : 0); }
   // what the shops put out: sacks of spice, baskets, brass
   const goods = [], spice = [[.52, .23, .035], [.42, .07, .025], [.30, .17, .06], [.55, .36, .07], [.20, .13, .06]], lay = (from, to, w) => { for (const s of S) for (let d = from; d < to; d += r.in(1.0, 1.9)) { const R = r.in(.24, .36), h = r.in(.42, .72), col = r.of(spice); if (r() < .8 && !(s > 0 && d > aE[0] - .8 && d < aE[1] + .8)) goods.push([frame(market)(d, L(d), s * (w - .10 - R)), R, h, col]); } }; lay(205, 244, m); lay(183, 193, m);
@@ -162,16 +170,17 @@ export function street(scene, shade, maps) {
   use(lane, 258, 264); strip(256 - e - .5, 256 - e - .5, ...cut(lane, n1 + E, coptic, n2_ + F).map(q => q[0])); houses(-1, inE[1], outL[0], { first: 4.6, last: 4.6 }); houses(1, outE[1], inL[0], { first: 5, last: 6.4 });
   use(lane, 258, 264); { const y = L(256) - .02; floor.quad([253, y, -2.6], [253, y, 2.2], [268, y, 2.2], [268, y, -2.6], [[-2.6, 253], [2.2, 253], [2.2, 268], [-2.6, 268]], tone(1, .6)); }
   use(coptic, 268, 290); strip(266 - n1 - .5, 266 - n1 - .5, 284.4, 284.4); houses(-1, outL[1], 284, { h: [2.5, 2.9], first: 2.7, blank: true }); houses(1, inL[1], 284, { h: [6.4, 8.4], first: 6.4 });
-  drum(279.6, -H(279) + .42, 2.1, .3); plate('IX', 277.6, 1, 2.5);
+  { const o = -H(279) + .42, y = L(279.6), k = [.16, .045, .03, .8]; drum(279.6, o, 2.1, .3); paint.box(279.27, y + 1.2, o - .025, 279.32, y + 1.6, o + .025, k); paint.box(279.27, y + 1.42, o - .115, 279.32, y + 1.475, o + .115, k);   // the pillar of the ninth, with its cross
+    const g = -H(282) + .03; paint.box(281.2, y, g - .1, 282.3, y + 2.1, g + .03, [.045, .13, .075, .8]); wall.box(281.05, y + 2.1, g - .1, 282.45, y + 2.3, g + .08, tone(1.08, .9)); for (const x of [281.05, 282.3]) wall.box(x, y, g - .1, x + .15, y + 2.1, g + .08, tone(1.05, .8)); } plate('IX', 277.6, 1, 2.5);
   { const y = L(284), w = n2_; span(283.4, 284.6, 2.1, .95, 4.3, { l: -1.0, r: 1.0 }); for (const s of S) wall.box(283.4, y - .4, s < 0 ? -w - .4 : 1, 284.6, y + 4.3, s < 0 ? -1 : w + .4, tone(1.02, .7, .4)); wall.box(283.3, y + 4.3, -w - .5, 284.8, y + 4.55, w + .5, tone(1.08, 1, .4)); wall.box(290, y - .5, -2, 290.3, y + 4, 2, tone(.7, .1)); for (const s of S) wall.box(284.6, y - .5, s < 0 ? -1.3 : 1, 290, y + 4, s < 0 ? -1 : 1.3, tone(.7, .1)); wall.box(284.6, y + 3.05, -1.3, 290, y + 3.3, 1.3, tone(.7, .1)); strip(284.4, 284.4, 290, 290, .1, 1.1);
     paint.box(283.32, y + 4.55, -.05, 283.42, y + 5.6, .05, [.03, .028, .025, .8]); paint.box(283.32, y + 5.1, -.3, 283.42, y + 5.2, .3, [.03, .028, .025, .8]); dome(wall, paint, 306, y + 3.2, -4.5, 6.4, 4.6, true); }
 
   // ================================================ the last stretch ================================================
-  // Souq al-Dabbagha, the tanners' street; and on the right, a small archway
-  legs('last'); const w8 = half(370), arch_ = cut(court, 1.35, tanners, w8), aR = gap(arch_);
-  use(tanners, 350, 374); strip(348, 348, 392, 392); houses(-1, 348, 392, { h: SUN, shops: true }); houses(1, 348, aR[0], { h: TALL, shops: true, last: CORNER }); houses(1, aR[1], 392, { first: CORNER, shops: true }); shut(392, 1); shut(348, -1);
-  use(court, 377.5, 380.5); H = () => 1.35; strip(...cut(court, 1.35, tanners, w8 + F).map(q => q[0]), 381, 381); for (const [i, s] of [[0, -1], [1, 1]]) face(arch_[i][0], 381, () => s * 1.35, s, L(380) - .4, 6.2, [], 1, .4); span(Math.min(arch_[0][0], arch_[1][0]) - .06, 381, 2.35, 1.15, 5.8, { k: 1.03 });
-  church({ wall, floor, paint, y: smooth(384), face, r });
+  // Souq al-Dabbagha, the tanners' street; and at its end a small archway, with the court behind it
+  legs('last'); use(tanners, 350, 374); strip(348, 348, 373.8, 373.8); houses(-1, 348, 372.4, { h: SUN, shops: true, last: 5.6 }); houses(1, 348, 372.4, { h: TALL, shops: true, last: CORNER }); shut(348, -1);
+  { const y = L(373), g = 372.1, e = 373.7; span(g, e, 1.95, .85, 6.4, { l: -1.2, r: 1.2, k: 1.03 }); for (const s of S) wall.box(g, y - .4, s < 0 ? -3.4 : 1.2, e, y + 6.4, s < 0 ? -1.2 : 3.4, tone(1.02, .7, .4)); wall.box(g - .1, y + 6.4, -3.4, e + .1, y + 6.65, 3.4, tone(1.08, 1, .4)); wall.box(g - .06, y + 2.98, -1.45, g + .02, y + 3.16, 1.45, tone(1.12, .9, .4));
+    paint.box(e, y + .04, 1.22, e + 1.1, y + 2.3, 1.28, [.10, .17, .17, .7]); }
+  church({ wall, floor, paint, y: smooth(387), face, r });
 
   const group = new THREE.Group(), parts = {}, gone = { value: 0 };
   for (const k in made) { const g = parts[k] = new THREE.Group(), thin = k === 'last' ? { gone } : null, add = (b, m, cast = true) => { const q = b.geometry(), o = new THREE.Mesh(q, m); o.frustumCulled = false; g.add(o); if (cast) shade(q, k, thin ? { gone } : undefined); return o; }; add(made[k].wall, stone(maps.wall, 1, {}, thin)); add(made[k].floor, stone(maps.pave, .9, {}, thin), !!thin); add(made[k].paint, plain(thin)); group.add(g); }

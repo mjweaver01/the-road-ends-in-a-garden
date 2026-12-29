@@ -1,7 +1,8 @@
 // The music. It begins with one held note and a few warm chords. On the road a soft drum keeps the pace of his steps and
-// stops when he falls, and two slow voices lean closer and closer against the chord and against each other. At the cross
-// everything stops, and there is nothing at all to hear until the stone moves. Then the same note comes back, and this time
-// the whole chord is there with it.
+// stops when he falls, and slow voices lean closer and closer against the chord and against each other. In the darkness they
+// drop away one by one. At "It is finished" the last of them comes to rest, and one plain chord is left. When he dies that
+// stops too, and there is nothing at all to hear until the lamp at the tomb. Then the first note comes back, and this time the
+// whole chord is there with it.
 // The browser makes the sound; there is no recording. It is written for this walk and is not a tune from anywhere else.
 import { clamp, track } from './kit.js';
 import { T } from './story.js';
@@ -18,20 +19,24 @@ const CHORD = {
   walkF: { soft: .7, pad: list('F3 C4 G4'), harp: list('C5 G5') },
   walkC: { soft: .7, pad: list('C3 G3 C4 G4'), harp: list('C5 D5 G5') },
   walkG: { soft: .7, pad: list('G3 C4 D4 G4'), harp: list('D5 G5') },
+  noon: { soft: .55, pad: list('C3 G3 G4'), harp: [] },
+  noonF: { soft: .55, pad: list('F3 C4 G4'), harp: [] },
+  home: { soft: .6, pad: list('C3 G3 C4 E4'), harp: [] },
   lamp: { soft: .42, pad: list('C3 G3'), harp: [] },
   note: { soft: .5, pad: list('G4'), harp: [] },
   rest: { pad: list('C3 G3 C4 E4 G4 C5'), harp: list('C5 E5 G5') }
 };
 const VOICES = [
-  { notes: list('G4 F4 E4 F4'), beat: 4.6, loud: .085, heard: [[6.05, 0], [6.3, .55], [6.9, .55], [7.2, .15], [8.1, .2], [8.4, .6], [8.9, .3], [10, .75], [13.3, 1]] },
-  { notes: list('C5 B4 C5 D5'), beat: 5.7, loud: .055, heard: [[9.9, 0], [10.4, .7], [11.2, .5], [12.6, .9], [13.3, 1]] },
-  { notes: list('E4 F4 E4 D4'), beat: 3.7, loud: .075, heard: [[8.9, 0], [9.6, .22], [11.2, .45], [12.2, .7], [13.2, 1], [13.4, 1]] }
+  { notes: list('G4 F4 E4 F4'), beat: 4.6, loud: .085, heard: [[6.05, 0], [6.3, .55], [6.9, .55], [7.2, .15], [8.1, .2], [8.4, .6], [8.9, .3], [10, .75], [13.3, .9], [15.2, 1], [15.8, .8], [15.98, 0]] },
+  { notes: list('C5 B4 C5 D5'), beat: 5.7, loud: .055, heard: [[9.9, 0], [10.4, .7], [11.2, .5], [12.6, .9], [13.3, .8], [15.1, 1], [15.5, .3], [15.7, 0]] },
+  { notes: list('E4 F4 E4 D4'), beat: 3.7, loud: .075, heard: [[8.9, 0], [9.6, .22], [11.2, .45], [12.2, .7], [13.2, .9], [15.2, 1], [15.8, .7], [15.98, 0]] }
 ].map(p => ({ ...p, heard: track(p.heard) }));
-export const SILENT = [13.52, 14.16], RETURN = 15.12, FULL = 15.40;
+export const SILENT = [16.335, 18.16], RETURN = 19.12, FULL = 19.40;
 /** which chords go round at the place s on the page, how much the harp plays, and how loud the drum is */
+const HOME = 16.02;                                                     // "It is finished": the two voices stop leaning, and one plain chord is left
 const mood = s => s < .74 ? { round: ['C', 'F', 'C', 'G'], harp: .55 } : s < 2 ? { round: ['night', 'walkF'], harp: .28 } : s < 3.05 ? { round: ['C', 'F', 'Am', 'G'], harp: .4 }
-  : s < 4.05 ? { round: ['Am', 'F'], harp: .25 } : s < SILENT[0] ? { round: ['walkC', 'walkF', 'walkG', 'walkF'], harp: s < 9 ? .22 : .10, drum: s < 12.95 ? .17 : 0 }
-  : s < SILENT[1] ? null : s < 14.94 ? { round: ['lamp'], harp: 0 } : s < RETURN ? null : s < FULL ? { round: ['note'], harp: 0 } : s < 15.95 ? { round: ['rest'], harp: .5 } : { round: ['C', 'F', 'C', 'G'], harp: .65 };
+  : s < 4.05 ? { round: ['Am', 'F'], harp: .25 } : s < 15.2 ? { round: ['walkC', 'walkF', 'walkG', 'walkF'], harp: s < 9 ? .22 : s < 13 ? .10 : .05, drum: s < 12.95 ? .17 : 0 } : s < HOME ? { round: ['noon', 'noonF'], harp: 0 } : s < SILENT[0] ? { round: ['home'], harp: 0 }
+  : s < SILENT[1] ? null : s < 18.94 ? { round: ['lamp'], harp: 0 } : s < RETURN ? null : s < FULL ? { round: ['note'], harp: 0 } : s < 19.95 ? { round: ['rest'], harp: .5 } : { round: ['C', 'F', 'C', 'G'], harp: .65 };
 const LAST = 10.5, GAP = .9;                                          // seconds a chord is held, and how long its strange notes have to die away before the next chord's come in
 
 // The whole instrument in one audio context. plan(now, s) writes the notes for the next moment, for the place s on the page.
@@ -93,7 +98,7 @@ export function choir(ctx, small) {
 export function music(place, small) {
   const Kind = globalThis.AudioContext || globalThis.webkitAudioContext; if (!Kind) return null;
   let ctx, band, timer = 0, rest = 0, on = false;
-  const beat = () => { if (ctx.state === 'running') band.plan(ctx.currentTime + .05, clamp(place(), 0, 17)); };
+  const beat = () => { if (ctx.state === 'running') band.plan(ctx.currentTime + .05, clamp(place(), 0, 21)); };
   const volume = (v, t) => { band.all.gain.cancelScheduledValues(ctx.currentTime); band.all.gain.setTargetAtTime(v, ctx.currentTime, t); };
   document.addEventListener('visibilitychange', () => { if (on) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {

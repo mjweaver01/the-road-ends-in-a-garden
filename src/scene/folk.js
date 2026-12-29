@@ -33,7 +33,7 @@ void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float ao=vP.x,k=floor(v
 
 // ---------- the figures ----------
 const made = {};
-function figure(who) {
+export function figure(who) {
   if (made[who]) return made[who]; const f = PEOPLE[who], raw = Uint8Array.from(atob(f.data), c => c.charCodeAt(0)), b = raw.buffer, n = f.v, q = new Uint16Array(b, 0, n * 3), N = new Int8Array(b, n * 6, n * 3), X = new Uint8Array(b, n * 9, n * 2), at = n * 11 + (n * 5 % 2);
   const P = new Float32Array(n * 3), D = new Float32Array(n * 3), K = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const k = i % 3; P[i] = f.lo[k] + q[i] / 65535 * (f.hi[k] - f.lo[k]); D[i] = N[i] / 127; }
   for (let i = 0; i < n; i++) { const u = clamp((P[i * 3 + 1] - f.neck[1] + .03) / .10); K[i * 3] = X[i * 2] / 255; K[i * 3 + 1] = X[i * 2 + 1]; K[i * 3 + 2] = X[i * 2 + 1] === 4 ? 0 : u * u * (3 - 2 * u); }

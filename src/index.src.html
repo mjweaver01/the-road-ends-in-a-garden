@@ -20,8 +20,8 @@ body{margin:0;color:var(--ink);font:400 19px/1.5 var(--text);overflow-x:clip;tou
 #labels span{position:absolute;left:0;top:0;opacity:0;font:italic 400 21px/1.2 var(--head);color:var(--ink);text-shadow:0 0 10px rgb(10 6 14/.9),0 0 3px rgb(10 6 14/.8);white-space:nowrap}
 main{position:relative;z-index:2}
 main section{position:relative;height:230vh}
-#s0{height:430vh}#s2{height:330vh}#s3{height:390vh}#s4,#s6,#s10{height:260vh}#s5,#s7{height:290vh}#s9{height:215vh}#s11{height:560vh}#s12{height:440vh}#s13{height:600vh}#s14{height:380vh}#s15{height:440vh}#s16{height:270vh}
-#s0{--veil:34 14 24}#s1,#s14{--veil:6 8 20}#s2{--veil:18 16 28}#s12,#s13{--veil:16 12 10}#s15{--veil:40 22 12}#s16,#last{--veil:16 30 26}
+#s0{height:430vh}#s2{height:330vh}#s3{height:390vh}#s4,#s6,#s10{height:260vh}#s5,#s7{height:290vh}#s9{height:215vh}#s11{height:560vh}#s12{height:520vh}#s13{height:330vh}#s14{height:620vh}#s15{height:640vh}#s16{height:1050vh}#s17{height:480vh}#s18{height:380vh}#s19{height:440vh}#s20{height:270vh}
+#s0{--veil:34 14 24}#s1,#s18{--veil:6 8 20}#s2{--veil:18 16 28}#s12,#s13,#s14,#s15,#s16,#s17{--veil:16 12 10}#s19{--veil:40 22 12}#s20,#last{--veil:16 30 26}
 .stick{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:48px max(6vw,20px)}
 .words{position:relative;width:min(100%,26.5rem)}
 /* on a wide screen the shade comes in from the side, the whole height of the window, so that it never makes a shape of its own */
@@ -50,6 +50,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb35c;outline-offset:3p
 /* a part with more than one thing to read: its leaves lie one over the other, and the page turns them as it scrolls */
 .live .leaves{display:grid;align-items:center}.live .words>.kind~.leaves,.live .words>h2~.leaves{align-items:start}.live .leaf{grid-area:1/1;opacity:0}.flat .leaf+.leaf{margin-top:34px}
 .alone{font:italic 400 clamp(28px,2.9vw,42px)/1.2 var(--head);text-wrap:balance}
+/* the seven words from the cross */
+.said{font:italic 400 clamp(34px,3.7vw,54px)/1.14 var(--head);margin:0;text-wrap:balance}.said+.to{margin-top:12px}
+.to{font-size:16.5px;line-height:1.4;opacity:.88}.to.first{margin:0 0 12px;font-size:19px;opacity:1}
+.big{font-size:clamp(28px,2.9vw,42px);line-height:1.2;margin-top:0}
 #last{height:100vh;height:100svh;display:grid;align-items:center;justify-items:center;text-align:center;padding:48px max(6vw,20px)}
 #last p{font:italic 400 clamp(44px,6vw,92px)/1.1 var(--head);margin:0;text-wrap:balance;position:relative;text-shadow:0 0 22px rgb(var(--veil)/.9)}
 .live #last p::before{content:"";position:absolute;z-index:-1;inset:-120px -160px;background:no-repeat radial-gradient(closest-side,rgb(var(--veil)/.72),rgb(var(--veil)/.5) 50%,rgb(var(--veil)/0));pointer-events:none}
@@ -176,7 +180,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p class="kind gospel"><b>Station 2</b> In the Gospels</p>
   <h2>He takes it up</h2>
   <p>It’s morning, and this first street runs west, so the sun is behind you and every shadow goes on ahead. From here on you’ll see His.</p>
-  <p>We don’t draw Him. You are only following, a few steps back.</p>
+  <p>We don’t draw Him on the road. You are only following, a few steps back.</p>
   <blockquote>“And he bearing his cross went forth…”<cite>John 19:17</cite></blockquote>
 </div><!--still4--></div></section>
 
@@ -215,7 +219,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <section id="s9"><div class="stick"><div class="words">
   <p class="kind"><b>Station 7</b> The church’s memory</p>
   <h2>He falls again</h2>
-  <p>The steps have brought you up to the edge of the market, and an old pillar. He goes down a second time here, and He gets up.</p>
+  <p>The steps have brought you up to the edge of the market. Across it is a small chapel, with a pillar of the old Roman street in it. He goes down a second time here, and He gets up.</p>
   <blockquote>“Surely he hath borne our griefs, and carried our sorrows…”<cite>Isaiah 53:4</cite></blockquote>
 </div><!--still9--></div></section>
 
@@ -249,9 +253,13 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 </div></div><!--still11--></div></section>
 
 <section id="s12"><div class="stick"><div class="words"><div class="leaves">
-  <div class="leaf" data-at="-2 -1 12.52 12.56">
+  <div class="leaf" data-at="-2 -1 12.35 12.38">
+    <h2>Down the steps</h2>
+    <p>One last street, and a small archway. Then four old steps, worn pale by everyone who came before you, and you are in the front court of the Church of the Holy Sepulchre.</p>
+  </div>
+  <div class="leaf" data-at="12.40 12.43 12.53 12.57">
     <h2>The doors at the end of the street</h2>
-    <p>One last street, a small archway, and you are in the front court of the Church of the Holy Sepulchre. Crusaders built what you see here, more than eleven hundred years after Him. The first church on this ground was begun about the year 326.</p>
+    <p>Crusaders built what you see here, more than eleven hundred years after Him. The first church on this ground was begun about the year 326.</p>
     <p>It can’t be proved that this is the spot. It has a good claim, though, and the notes at the end say why.</p>
   </div>
   <div class="leaf" data-at="12.64 12.69 98 99">
@@ -263,48 +271,100 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   </div>
 </div></div><!--still12--></div></section>
 
-<section id="s13"><div class="stick"><div class="words"><div class="leaves">
-  <div class="leaf" data-at="-2 -1 13.33 13.37">
-    <p class="kind gospel"><b>Station 10</b> In the Gospels</p>
-    <h2>The coat</h2>
-    <p>God had covered Adam and Eve with His own hands, so that they wouldn’t have to go out ashamed. Now they strip God, and He lets them.</p>
-    <blockquote>“…now the coat was without seam, woven from the top throughout.”<cite>John 19:23</cite></blockquote>
+<section id="s13"><div class="stick"><div class="words">
+  <p class="kind gospel"><b>Station 10</b> In the Gospels</p>
+  <h2>The coat</h2>
+  <p>God had covered Adam and Eve with His own hands, so that they wouldn’t have to go out ashamed. Now they strip God, and He lets them.</p>
+  <blockquote>“…now the coat was without seam, woven from the top throughout.”<cite>John 19:23</cite></blockquote>
+</div><!--still13--></div></section>
+
+<section id="s14"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 14.30 14.33">
+    <p class="kind gospel"><b>Station 11</b> In the Gospels</p>
+    <h2>They crucified Him</h2>
+    <p>All four Gospels say it in a few words, and none of them describes it.</p>
+    <p>All morning you have followed His shadow. Now it has come to where you are standing. Stay a while. He is going to speak.</p>
   </div>
-  <div class="leaf" data-at="13.40 13.44 13.60 13.64">
-    <p class="kind gospel"><b>Stations 11 and 12</b> In the Gospels</p>
+  <div class="leaf" data-at="14.34 14.38 14.49 14.52"><p class="said">Father, forgive them; for they know not what they do.</p><p class="to">Luke 23:34</p></div>
+  <div class="leaf" data-at="14.55 14.59 14.73 14.76">
+    <p class="to first">To the man on the next cross, who had asked to be remembered:</p>
+    <p class="said">To day shalt thou be with me in paradise.</p>
+    <p class="to">Luke 23:43</p>
+    <p>Paradise means a garden. In the old Greek Bible it is the word for Eden.</p>
+  </div>
+  <div class="leaf" data-at="14.79 14.83 98 99">
+    <p class="to first">To His mother, and to His friend beside her:</p>
+    <p class="said">Woman, behold thy son!<br>Behold thy mother!</p>
+    <p class="to">John 19:26, 27</p>
+  </div>
+</div></div><!--still14--></div></section>
+
+<section id="s15"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 15.24 15.28">
+    <p class="kind gospel"><b>Station 12</b> In the Gospels</p>
+    <h2>Noon</h2>
+    <p>The light is going.</p>
+    <blockquote>“Now from the sixth hour there was darkness over all the land unto the ninth hour.”<cite>Matthew 27:45</cite></blockquote>
+  </div>
+  <div class="leaf" data-at="15.34 15.40 15.50 15.55"><p class="alone">Three hours. Nobody wrote down what they were like.</p></div>
+  <div class="leaf" data-at="15.62 15.67 15.80 15.84">
+    <p class="said">My God, my God, why hast thou forsaken me?</p><p class="to">Matthew 27:46</p>
+    <p>In the first garden God was the one who called, and the man hid. Now it is a Man who calls, out of the dark.</p>
+  </div>
+  <div class="leaf" data-at="15.87 15.91 98 99"><p class="said">I thirst.</p><p class="to">John 19:28</p></div>
+</div></div><!--still15--></div></section>
+
+<section id="s16"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 16.14 16.17"><p class="said">It is finished.</p><p class="to">John 19:30</p></div>
+  <div class="leaf" data-at="16.19 16.22 16.315 16.345"><p class="said">Father, into thy hands I commend my spirit.</p><p class="to">Luke 23:46</p></div>
+  <div class="leaf" data-at="16.53 16.56 16.66 16.69">
+    <blockquote>“And, behold, the veil of the temple was rent in twain from the top to the bottom…”<cite>Matthew 27:51</cite></blockquote>
+    <p>Exodus says that the veil was to have cherubim woven into it. We have seen them before, at the gate of the garden, when the way was closed.</p>
+  </div>
+  <div class="leaf" data-at="16.77 16.80 16.875 16.895"><blockquote class="big">“…and the earth did quake, and the rocks rent.”<cite>Matthew 27:51</cite></blockquote></div>
+  <div class="leaf" data-at="16.905 16.93 98 99">
+    <p class="kind"><b>Under the rock</b> The church’s memory</p>
+    <h2>Adam’s chapel</h2>
+    <p>In the church they still show you a crack in this rock. The chapel underneath it is called Adam’s. An old tradition says that this is where he was buried. So the road has come all the way to where Adam is.</p>
+  </div>
+</div></div><!--still16--></div></section>
+
+<section id="s17"><div class="stick"><div class="words"><div class="leaves">
+  <div class="leaf" data-at="-2 -1 17.33 17.37">
+    <p class="kind gospel"><b>Station 12</b> In the Gospels</p>
     <h2>The last thing left</h2>
-    <p>It’s noon, and the light is going. Sweat, thorns, dust, sorrow, shame. He has picked up everything we carried out of the garden. There is one thing left at the gate, and that’s the sword.</p>
+    <p>Sweat, thorns, dust, sorrow, shame. He has picked up everything we carried out of the garden. There is one thing left at the gate, and that’s the sword.</p>
     <blockquote>“But one of the soldiers with a spear pierced his side…”<cite>John 19:34</cite></blockquote>
   </div>
-  <div class="leaf" data-at="13.67 13.71 13.78 13.81"><p class="alone">He walked our whole road back to the gate, and He took the sword Himself.</p></div>
-  <div class="leaf" data-at="13.835 13.87 13.92 13.95"><p class="alone">It is very dark now. I can’t see where we are.</p></div>
-</div></div><!--still13--></div></section>
+  <div class="leaf" data-at="17.41 17.46 17.58 17.62"><p class="alone">He walked our whole road back to the gate, and He took the sword Himself.</p></div>
+  <div class="leaf" data-at="17.70 17.75 17.86 17.90"><p class="alone">It is very dark now. I can’t see where we are.</p></div>
+</div></div><!--still17--></div></section>
 
-<section id="s14"><div class="stick"><div class="words">
+<section id="s18"><div class="stick"><div class="words">
   <p class="kind gospel"><b>Stations 13 and 14</b> In the Gospels</p>
   <div class="leaves">
-  <div class="leaf" data-at="-2 -1 14.60 14.65">
+  <div class="leaf" data-at="-2 -1 18.6 18.65">
     <h2>There was a garden</h2>
     <p>Two men come to bury Him, both of them leaders in Israel. Joseph had followed Him in secret. Nicodemus had come to Him once, at night. Now, when there is nothing to gain by it, they come out in the open.</p>
     <blockquote>“Now in the place where he was crucified there was a garden; and in the garden a new sepulchre…”<cite>John 19:41</cite></blockquote>
   </div>
-  <div class="leaf" data-at="14.68 14.73 98 99">
+  <div class="leaf" data-at="18.68 18.73 98 99">
     <h2>You have to stoop</h2>
     <p>They lay Him down, and they roll the stone across. If you had been standing there, you would have called it the end.</p>
     <blockquote>“Except a corn of wheat fall into the ground and die, it abideth alone: but if it die, it bringeth forth much fruit.”<cite>John 12:24</cite></blockquote>
   </div>
   </div>
-</div><!--still14--></div></section>
+</div><!--still18--></div></section>
 
-<section id="s15"><div class="stick"><div class="words">
+<section id="s19"><div class="stick"><div class="words">
   <div class="leaves">
-  <div class="leaf" data-at="15.22 15.28 15.50 15.55">
+  <div class="leaf" data-at="19.22 19.28 19.5 19.55">
     <p class="kind gospel"><b>The third day</b> In the Gospels</p>
     <h2>Come</h2>
     <p>The last time that angels stood at the door of a garden, they had a sword, and they were put there to keep us out. Look at these. They have no sword. John says that they’re sitting down.</p>
     <blockquote>“Come, see the place where the Lord lay.”<cite>Matthew 28:6. The two in white are in John 20:12</cite></blockquote>
   </div>
-  <div class="leaf" data-at="15.62 15.68 98 99">
+  <div class="leaf" data-at="19.62 19.68 98 99">
     <p class="kind gospel"><b>The third garden</b> In the Gospels</p>
     <h2 class="question">Whom seekest thou?</h2>
     <p>He asks one woman, crying by herself, and she thinks He’s the gardener. Well, there had been a gardener once.</p>
@@ -312,14 +372,14 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
     <blockquote>“…God walked again in the garden, in the cool not of the evening but the dawn.”<cite>G. K. Chesterton, <i>The Everlasting Man</i>, of John 20:15</cite></blockquote>
   </div>
   </div>
-</div><!--still15--></div></section>
+</div><!--still19--></div></section>
 
-<section id="s16"><div class="stick"><div class="words">
+<section id="s20"><div class="stick"><div class="words">
   <h2>Come out from the trees</h2>
   <p>The last street in the Bible has a tree growing in the middle of it. It’s the same tree that the sword was guarding, and the gates are never shut.</p>
   <blockquote>“In the midst of the street of it, and on either side of the river, was there the tree of life…”<cite>Revelation 22:2</cite></blockquote>
   <p>He is walking there right now, in the cool of the day, and He’s calling the same thing that He called the first time. Where art thou?</p>
-</div><!--still16--></div></section>
+</div><!--still20--></div></section>
 </main>
 <div id="last" style="position:relative;z-index:2"><p>You don’t have to hide.</p></div>
 
@@ -332,6 +392,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <h3>The street</h3>
   <p>People have walked from Gethsemane to the Cross on this night since at least the fourth century. The route of today, and its fourteen stops, took their shape much later, most of it between the fourteenth century and the eighteenth. For a while pilgrims even walked it the other way round, from the tomb to Pilate’s house. The Gospels don’t name a single street or turn.</p>
   <p>So the turns you make here are the turns of today’s road: left into the valley street after the great arch, right and uphill at station 5, straight over the market to station 8 and back again, right up the steps, left into the lane, and in the end right, through an archway, to the church.</p>
+  <p>We set each stop where a guide and photographs show it now. The second is on the right, just before the great arch, and the third and fourth are on the left in the valley street. The sixth has a brown door with bands and studs. The seventh is a chapel across the market, and its pillar stands inside. The eighth is a carved stone in a wall. The ninth is a pillar with a cross on it, by the door to the monasteries on the church’s roof.</p>
   <p>The Gospels take Him to the governor and don’t say where in the city that was. Pilgrims start near the old fortress by the temple. Many scholars look across town, at Herod’s palace.</p>
   <p>The great arch after station 2 is often called the Ecce Homo arch, for Pilate’s “Behold the man”. It is from the time of the emperor Hadrian, a hundred years after.</p>
   <h3>Is this the place?</h3>
@@ -342,6 +403,13 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
   <p>That is the hill. The line of the street is much less certain than the hill.</p>
   <h3>The church</h3>
   <p>The building is far later than the story. Constantine’s church was begun about 326 and dedicated in 335. It was burned in 614 and torn down in 1009. The front with the two doors, and the tower, are Crusader work from the twelfth century. The door on the right has been walled up for some eight hundred years, and the tower has lost its top.</p>
+  <p>Four old steps go down into its front court, all along the south side. On them stand the stumps of a row of columns, left from an arcade that the Crusaders built. We counted the steps on a photograph, near the corner where you come in. A longer stair comes down at the far corner, from the Christian Quarter.</p>
+  <h3>On the cross</h3>
+  <p>The Gospels keep seven things that He said from the cross. No one of them has all seven. We give them in the order that the church has long used.</p>
+  <p>Matthew, Mark and Luke all tell of the darkness, from noon until three. Matthew alone tells of the earthquake and the rocks that split. John alone tells of the spear, and he puts it after the death.</p>
+  <p>There is a crack in the rock under the church. You can see it beside the altar on Calvary, and again in Adam’s chapel below. Christians have long believed that the earthquake opened it. Others think that the quarrymen left this rock standing because it was cracked already.</p>
+  <p>That Adam was buried here is a tradition, and not history. Origen wrote it down in the third century. Other old traditions, Jewish ones among them, put Adam’s grave in Hebron or somewhere else.</p>
+  <p>The colours of the veil, and its cherubim, are the ones that Exodus gives for the first one. We don’t know just how the one in the temple of that day looked.</p>
   <h3>The hill and the garden</h3>
   <p>Digging under the Church of the Holy Sepulchre has found an old quarry with tombs cut in it, little plots of soil walled in with loose stone, and what was left of grapevines and olives. Somebody was farming there before Hadrian. The excavators haven’t published a closer date. It doesn’t prove whose tomb it was, but it is the kind of ground that John describes.</p>
   <h3>The stone</h3>
@@ -352,22 +420,24 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 <div>
   <h2>What we made up</h2>
   <p>The turns of the street come off a street map. Its lengths don’t: we made most of them shorter. From station 9 the road of today goes back down to the market and around. Ours goes through the dark, and comes out one street from the church. We also let in more sun than streets that narrow ever get.</p>
-  <p>The street and the front of the church are drawn after photographs, not measured. The houses, doors and market are invented. So are the shapes of the hill and of the tomb. The crown, the coat and the cross are guesses, too. The people by the road have faces that we made up, and clothes like the ones people wore then.</p>
-  <p>We draw a whole cross, as Christians mostly have. Some historians think that He carried only the beam. There were three crosses on the hill, and we draw one.</p>
-  <p>We never draw Him. What you see is a shadow, and it is thrown by a figure that the light can see and you can’t.</p>
+  <p>The street and the front of the church are drawn after photographs, not measured. The houses, most of the doors and the market are invented, and so is the number of steps in the long stair at the far corner of the court. We left out a good deal that stands there now, like the friary at the second stop, the carvings over the chapel doors, and the shop signs. So are the shapes of the hill and of the tomb. The crown, the coat and the cross are guesses, too. The people by the road have faces that we made up, and clothes like the ones people wore then.</p>
+  <p>We draw a whole cross, as Christians mostly have. Some historians think that He carried only the beam.</p>
+  <p>We never draw His face. On the road you see only His shadow. On the cross He is a shape against the light, and we leave out the wounds.</p>
+  <p>The rock, the places where the others stand, the veil and the line that the crack takes are ours. At noon the sun stood higher than we set it. We brought it down, so that His shadow would reach you.</p>
   <p>The six lights that leave the first garden and go out one by one are our picture. That He took our thorns is Cyril’s thought. That the spear took the sword from the gate is sung by Ephrem of Syria: “Blessed is He who was pierced and so removed the sword from the entry to Paradise.” Lining up the rest is ours.</p>
   <p>Using one garden three times, and putting the door of the tomb where the gate of the first one stood, is ours as well.</p>
-  <p>The music is written for this walk. It stops at the cross.</p>
+  <p>The music is written for this walk. It stops when He dies.</p>
   <h3>Sources</h3>
   <ul>
-    <li>Scripture is from the King James Version: Genesis 2 and 3, Psalm 103:14, Isaiah 53:4, Matthew 28:1 to 6, Mark 15:21, 33 and 42, Luke 22:44 and 23:26 to 31, John 12:24, 18:1 to 12, 19 and 20:1 to 15, Hebrews 13:12, Revelation 21:25 and 22:1 to 3. <a href="https://ebible.org/kjv/">Read it</a></li>
+    <li>Scripture is from the King James Version: Genesis 2 and 3, Psalm 103:14, Isaiah 53:4, Exodus 26:31, Matthew 27:45 to 51 and 28:1 to 6, Mark 15:21 and 42, Luke 22:44 and 23:26 to 46, John 12:24, 18:1 to 12, 19 and 20:1 to 15, Hebrews 13:12, Revelation 21:25 and 22:1 to 3. <a href="https://ebible.org/kjv/">Read it</a></li>
     <li>Egeria, <i>The Pilgrimage of Etheria</i>, translated by M. L. McClure and C. L. Feltoe. <a href="https://www.ccel.org/ccel/mcclure/etheria/files/etheria.html">Read her letter</a></li>
     <li>Cyril of Jerusalem, <i>Catechetical Lectures</i> <a href="https://www.newadvent.org/fathers/310113.htm">XIII</a></li>
     <li>Ephrem the Syrian, <i>Hymns on Paradise</i> II, response, translated by Sebastian Brock</li>
     <li>G. K. Chesterton, <i>The Everlasting Man</i>, part II, <a href="https://standardebooks.org/ebooks/g-k-chesterton/the-everlasting-man/text/chapter-2-3">chapter 3</a></li>
     <li>The stops: <a href="https://www.seetheholyland.net/via-dolorosa/">See the Holy Land</a>, the <a href="https://www.terrasanctamuseum.org/?p=4236">Terra Sancta Museum</a> and <a href="https://en.wikipedia.org/wiki/Via_Dolorosa">Wikipedia</a></li>
-    <li>The map: <a href="https://commons.wikimedia.org/wiki/File:Map_of_Jerusalem_-_the_old_city_-_EN.png">the Old City on Wikimedia Commons</a></li>
+    <li>The map: <a href="https://commons.wikimedia.org/wiki/File:Map_of_Jerusalem_-_the_old_city_-_EN.png">the Old City on Wikimedia Commons</a>. The photographs: <a href="https://commons.wikimedia.org/wiki/Category:Holy_Sepulchre_parvis">the front court of the church</a>, also there, and <a href="https://holylandphotos.org/photos/IJNTVDS091">the ninth stop</a> at Holy Land Photos</li>
     <li>The place: <a href="https://nationalgeographic.com/history/article/what-archaeology-can-tell-us-about-jesus-crucifixion">National Geographic</a>, <a href="https://www.cambridge.org/core/journals/new-testament-studies/article/abs/golgotha-a-reconsideration-of-the-evidence-for-the-sites-of-jesus-crucifixion-and-burial/EBF49AC4C712692B1834307624C143F9">Joan Taylor</a> and <a href="https://rsc.byu.edu/vol-4-no-1-2003/revisiting-golgotha-garden-tomb">Jeffrey Chadwick</a>. The church: <a href="https://seetheholyland.net/church-of-the-holy-sepulchre/">See the Holy Land</a> and <a href="https://en.wikipedia.org/wiki/Church_of_the_Holy_Sepulchre">Wikipedia</a></li>
+    <li>Adam’s chapel and the crack: the <a href="https://custodia.org/en/sanctuaries/holy-sepulchre">Custody of the Holy Land</a> and <a href="https://churchlifejournal.nd.edu/articles/the-place-of-the-skull-memory-and-myth-in-the-chapel-of-adam/">Theresa Rice</a>. The word paradise: <a href="https://en.wikipedia.org/wiki/Paradise">Wikipedia</a></li>
     <li>Tomb stones: <a href="https://www.biblicalarchaeology.org/daily/archaeology-today/biblical-archaeology-topics/how-was-jesus-tomb-sealed/">Biblical Archaeology Society</a>, on Amos Kloner’s count</li>
     <li>The dig is led by Francesca Romana Stasolla of the Sapienza University of Rome. We read published accounts of it, and not the report itself</li>
     <li>A walk like this one: <a href="https://mjweaver01.github.io/where-every-line-crosses/">Where every line crosses</a></li>
@@ -377,7 +447,7 @@ footer .top{display:inline-flex;align-items:center;min-height:44px;margin-top:20
 </div></footer>
 
 <nav id="rail" aria-label="Stops">
-<a href="#s0" aria-label="The first garden"><i></i><b>The first garden</b></a><a class="g" href="#s1" aria-label="The second garden"><i></i><b>The second garden</b></a><a href="#s2" aria-label="The gate at first light"><i></i><b>The gate at first light</b></a><a class="g" href="#s3" aria-label="1. Behold the man"><i></i><b>1. Behold the man</b></a><a class="g" href="#s4" aria-label="2. He takes it up"><i></i><b>2. He takes it up</b></a><a href="#s5" aria-label="3. The first fall"><i></i><b>3. The first fall</b></a><a href="#s6" aria-label="4. His mother"><i></i><b>4. His mother</b></a><a class="g" href="#s7" aria-label="5. Simon"><i></i><b>5. Simon</b></a><a href="#s8" aria-label="6. The cloth"><i></i><b>6. The cloth</b></a><a href="#s9" aria-label="7. He falls again"><i></i><b>7. He falls again</b></a><a class="g" href="#s10" aria-label="8. The women"><i></i><b>8. The women</b></a><a href="#s11" aria-label="9. The third time"><i></i><b>9. The third time</b></a><a class="g" href="#s12" aria-label="Outside the gate"><i></i><b>Outside the gate</b></a><a class="g" href="#s13" aria-label="10 to 12. The cross"><i></i><b>10 to 12. The cross</b></a><a class="g" href="#s14" aria-label="13 and 14. The tomb"><i></i><b>13 and 14. The tomb</b></a><a class="g" href="#s15" aria-label="The third garden"><i></i><b>The third garden</b></a><a class="g" href="#s16" aria-label="The last street"><i></i><b>The last street</b></a>
+<a href="#s0" aria-label="The first garden"><i></i><b>The first garden</b></a><a class="g" href="#s1" aria-label="The second garden"><i></i><b>The second garden</b></a><a href="#s2" aria-label="The gate at first light"><i></i><b>The gate at first light</b></a><a class="g" href="#s3" aria-label="1. Behold the man"><i></i><b>1. Behold the man</b></a><a class="g" href="#s4" aria-label="2. He takes it up"><i></i><b>2. He takes it up</b></a><a href="#s5" aria-label="3. The first fall"><i></i><b>3. The first fall</b></a><a href="#s6" aria-label="4. His mother"><i></i><b>4. His mother</b></a><a class="g" href="#s7" aria-label="5. Simon"><i></i><b>5. Simon</b></a><a href="#s8" aria-label="6. The cloth"><i></i><b>6. The cloth</b></a><a href="#s9" aria-label="7. He falls again"><i></i><b>7. He falls again</b></a><a class="g" href="#s10" aria-label="8. The women"><i></i><b>8. The women</b></a><a href="#s11" aria-label="9. The third time"><i></i><b>9. The third time</b></a><a class="g" href="#s12" aria-label="Outside the gate"><i></i><b>Outside the gate</b></a><a class="g" href="#s13" aria-label="10. The coat"><i></i><b>10. The coat</b></a><a class="g" href="#s14" aria-label="11. The cross"><i></i><b>11. The cross</b></a><a class="g" href="#s15" aria-label="12. The darkness"><i></i><b>12. The darkness</b></a><a class="g" href="#s16" aria-label="12. He dies"><i></i><b>12. He dies</b></a><a class="g" href="#s17" aria-label="The sword"><i></i><b>The sword</b></a><a class="g" href="#s18" aria-label="13 and 14. The tomb"><i></i><b>13 and 14. The tomb</b></a><a class="g" href="#s19" aria-label="The third garden"><i></i><b>The third garden</b></a><a class="g" href="#s20" aria-label="The last street"><i></i><b>The last street</b></a>
 </nav>
 <div id="controls"><button id="music" type="button" hidden>Play music</button><button id="pause" type="button" hidden>Pause motion</button></div>
 <script type="module">
